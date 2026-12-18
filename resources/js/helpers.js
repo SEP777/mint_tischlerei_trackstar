@@ -1,0 +1,32 @@
+export const channelIcons = {
+    telefon: '📞',
+    email: '✉️',
+    website: '🌐',
+    whatsapp: '💬',
+    persoenlich: '🚶',
+};
+
+/** Tage von heute bis zum Datum (negativ = in der Vergangenheit). Datum kommt als "2026-12-18". */
+export function daysUntil(dateString) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((new Date(dateString + 'T00:00:00') - today) / 86400000);
+}
+
+/** Fälligkeit als lesbarer Text: "seit 2 Tagen", "gestern", "heute", "morgen", "Mo, 21.12." */
+export function dueLabel(dateString) {
+    const days = daysUntil(dateString);
+    if (days < -1) return `seit ${-days} Tagen`;
+    if (days === -1) return 'gestern';
+    if (days === 0) return 'heute';
+    if (days === 1) return 'morgen';
+    return new Date(dateString + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+
+/** CSS-Klasse für die Fälligkeit: rot wenn überfällig, gelb wenn heute. */
+export function dueClass(dateString) {
+    const days = daysUntil(dateString);
+    if (days < 0) return 'due-overdue';
+    if (days === 0) return 'due-today';
+    return '';
+}

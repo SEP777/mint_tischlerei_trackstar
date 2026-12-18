@@ -1,0 +1,63 @@
+/* Ein Stylesheet für die ganze App. Farben oben als Variablen. */
+:root {
+    --bg: #f4f2ee; --card: #fff; --line: #e3ded5; --text: #2b2620; --muted: #7a7166;
+    --wood: #8a5a2b; --wood-dark: #6d4520;
+    --red: #c0392b; --amber: #b7791f; --amber-bg: #fdf3e1;
+    --green: #2f855a; --green-bg: #e6f4ea; --blue: #2c5aa0; --blue-bg: #e8eef8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+a { color: inherit; }
+
+/* Kopfzeile */
+header { background: var(--wood-dark); color: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 24px; flex-wrap: wrap; }
+header .logo { font-weight: 800; font-size: 18px; text-decoration: none; }
+header .logo small { font-weight: 400; opacity: .75; margin-left: 6px; }
+header .spacer { flex: 1; }
+header select { padding: 6px 8px; border-radius: 6px; border: 0; font: inherit; }
+main { padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+
+/* Buttons und Formularfelder */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; cursor: pointer; color: var(--text); text-decoration: none; }
+.btn.primary { background: var(--wood); border-color: var(--wood); color: #fff; }
+.btn.success { background: var(--green); border-color: var(--green); color: #fff; }
+input, textarea, select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.search { width: 100%; max-width: 380px; margin-bottom: 14px; }
+
+/* Filter-Reiter */
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: 14px; text-decoration: none; }
+.tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+.tab .count { margin-left: 4px; opacity: .7; }
+.tab.warn .count { color: var(--red); opacity: 1; }
+
+/* Tabelle (PC) */
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: #faf8f5; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #fbfaf7; }
+tr.overdue td:first-child { box-shadow: inset 4px 0 0 var(--red); }
+
+/* Karten (Handy) */
+.cards { display: none; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; display: block; }
+.card.overdue { border-left: 5px solid var(--red); }
+.card .top { display: flex; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 760px) {
+    header, main { padding-left: 12px; padding-right: 12px; }
+    table { display: none; }
+    .cards { display: flex; }
+}
+
+/* Kleine Helfer */
+.sub { color: var(--muted); font-size: 13px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.status-neu { background: var(--blue-bg); color: var(--blue); }
+.status-in_arbeit { background: var(--amber-bg); color: var(--amber); }
+.status-wartet { background: #eee; color: #555; }
+.status-erledigt { background: var(--green-bg); color: var(--green); }
+.due-overdue, .nobody { color: var(--red); font-weight: 700; }
+.due-today { color: var(--amber); font-weight: 700; }
