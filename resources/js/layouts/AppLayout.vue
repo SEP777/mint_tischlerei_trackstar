@@ -15,9 +15,6 @@ const toggleTheme = () => {
 
 <template>
     <header>
-        <button class="theme-toggle" :title="theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'" @click="toggleTheme">
-            {{ theme === 'dark' ? '☀' : '☾' }}
-        </button>
         <Link href="/" class="logo"><span class="mark">▦</span>Trackstar <small>Tischlerei Brinkmann</small></Link>
         <div class="spacer"></div>
         <span class="who">
@@ -28,6 +25,9 @@ const toggleTheme = () => {
             <Link v-if="page.props.canManageTextTemplates" href="/admin/textbausteine" class="btn">⚙ Textbausteine</Link>
             <Link href="/anfragen/neu" class="btn primary">+ Neue Anfrage</Link>
         </nav>
+        <button class="theme-toggle" :title="theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'" @click="toggleTheme">
+            {{ theme === 'dark' ? '☀' : '☾' }}
+        </button>
     </header>
     <main>
         <div v-if="page.props.flash" class="flash">{{ page.props.flash }}</div>
