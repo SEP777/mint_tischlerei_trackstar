@@ -47,6 +47,7 @@ function askDelete(inquiry) {
     deleteDialog.value.showModal();
 }
 
+const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}/bearbeiten`);
 const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, {
     preserveScroll: true,
     onSuccess: () => deleteDialog.value.close(),
@@ -102,7 +103,8 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="inquiry in inquiries" :key="inquiry.id" :class="{ overdue: isOverdue(inquiry) }">
+                <tr v-for="inquiry in inquiries" :key="inquiry.id" :class="['openable', { overdue: isOverdue(inquiry) }]"
+                    title="Doppelklick zum Öffnen" @dblclick="open(inquiry)">
                     <td>
                         <b>{{ inquiry.customer_name }}</b>
                         <a v-if="inquiry.phone" :href="`tel:${inquiry.phone.replace(/\s/g, '')}`" class="sub contact">{{ inquiry.phone }}</a>
@@ -126,7 +128,8 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
 
         <!-- Handy: Karten -->
         <div v-if="!showDeleted" class="cards">
-            <div v-for="inquiry in inquiries" :key="inquiry.id" :class="['card', { overdue: isOverdue(inquiry) }]">
+            <div v-for="inquiry in inquiries" :key="inquiry.id" :class="['card', 'openable', { overdue: isOverdue(inquiry) }]"
+                 @dblclick="open(inquiry)">
                 <div class="top">
                     <b>{{ inquiry.customer_name }}</b>
                     <span :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</span>
