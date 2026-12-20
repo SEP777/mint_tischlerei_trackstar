@@ -44,11 +44,15 @@ class InquiryController extends Controller
     }
 
     /** Formular „Neue Anfrage“. */
-    public function create()
+    public function create(Request $request)
     {
+        // Die drei zuletzt verwendeten Bausteine dieses Benutzers zuerst, danach der Rest alphabetisch.
+        $recent = $request->user()->usedTextTemplates()->orderByPivot('used_at', 'desc')->limit(3)->pluck('text');
+
         return Inertia::render('Inquiries/Create', [
             'channels' => Inquiry::CHANNELS,
-            'textTemplates' => TextTemplate::orderBy('text')->pluck('text'),
+            'recentTextTemplates' => $recent,
+            'textTemplates' => TextTemplate::whereNotIn('text', $recent)->orderBy('text')->pluck('text'),
         ]);
     }
 
@@ -73,6 +77,13 @@ class InquiryController extends Controller
             'employee_id' => $request->user()->employee_id,
             'text' => 'Anfrage erfasst per '.Inquiry::CHANNELS[$inquiry->channel],
         ]);
+
+        // Wurde ein Textbaustein unverändert übernommen, als „zuletzt verwendet“ merken.
+        // shortcut: used_at ist sekundengenau – zwei Verwendungen in derselben Sekunde haben keine feste Reihenfolge.
+        $template = TextTemplate::where('text', $inquiry->next_step)->first();
+        if ($template) {
+            $request->user()->usedTextTemplates()->syncWithoutDetaching([$template->id => ['used_at' => now()]]);
+        }
 
         return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} gespeichert.");
     }

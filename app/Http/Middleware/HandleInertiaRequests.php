@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // Auf jeder Seite verfügbar: wer angemeldet ist und wen es als Zuständige gibt.
             'user' => fn () => $request->user()?->only('name'),
+            'canManageTextTemplates' => fn () => (bool) $request->user()?->can('manage-text-templates'),
             'employees' => fn () => $request->user() ? Employee::orderBy('name')->get(['id', 'name', 'role']) : [],
             'flash' => fn () => $request->session()->get('success'),
             'currentEmployeeId' => fn () => $request->user()?->employee_id,

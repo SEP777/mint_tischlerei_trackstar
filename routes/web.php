@@ -18,9 +18,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/anfragen/neu', [InquiryController::class, 'create'])->name('inquiries.create');
     Route::post('/anfragen', [InquiryController::class, 'store'])->name('inquiries.store');
 
-    // Adminbereich. shortcut: jeder angemeldete Mitarbeiter darf hinein – bei Bedarf auf Inhaber/Büro beschränken.
-    Route::get('/admin/textbausteine', [TextTemplateController::class, 'index'])->name('text-templates.index');
-    Route::post('/admin/textbausteine', [TextTemplateController::class, 'store'])->name('text-templates.store');
-    Route::put('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'update'])->name('text-templates.update');
-    Route::delete('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'destroy'])->name('text-templates.destroy');
+    // Adminbereich: nur für den Inhaber (Regel in AppServiceProvider).
+    Route::middleware('can:manage-text-templates')->group(function () {
+        Route::get('/admin/textbausteine', [TextTemplateController::class, 'index'])->name('text-templates.index');
+        Route::post('/admin/textbausteine', [TextTemplateController::class, 'store'])->name('text-templates.store');
+        Route::put('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'update'])->name('text-templates.update');
+        Route::delete('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'destroy'])->name('text-templates.destroy');
+    });
 });

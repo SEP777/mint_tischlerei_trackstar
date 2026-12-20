@@ -13,7 +13,7 @@ const page = usePage();
             · <Link href="/logout" method="post" as="button" class="link">Abmelden</Link>
         </span>
         <nav>
-            <Link href="/admin/textbausteine" class="btn">⚙ Textbausteine</Link>
+            <Link v-if="page.props.canManageTextTemplates" href="/admin/textbausteine" class="btn">⚙ Textbausteine</Link>
             <Link href="/anfragen/neu" class="btn primary">+ Neue Anfrage</Link>
         </nav>
     </header>

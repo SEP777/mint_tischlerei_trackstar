@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Employee;
 use App\Models\TextTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +15,7 @@ class TextTemplateAdminTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->userWithRole('Inhaber'));
     }
 
     public function test_templates_can_be_created_changed_and_deleted(): void
@@ -43,5 +44,35 @@ class TextTemplateAdminTest extends TestCase
         $this->seed(); // wie ein zweiter Container-Start
 
         $this->assertSame(8, TextTemplate::count());
+    }
+
+    public function test_only_the_owner_may_manage_templates(): void
+    {
+        $template = TextTemplate::create(['text' => 'Zurückrufen']);
+        $this->actingAs($this->userWithRole('Monteur'));
+
+        $this->get('/admin/textbausteine')->assertForbidden();
+        $this->post('/admin/textbausteine', ['text' => 'Neu'])->assertForbidden();
+        $this->put("/admin/textbausteine/{$template->id}", ['text' => 'Geändert'])->assertForbidden();
+        $this->delete("/admin/textbausteine/{$template->id}")->assertForbidden();
+
+        $this->assertSame('Zurückrufen', $template->fresh()->text);
+        $this->assertDatabaseMissing('text_templates', ['text' => 'Neu']);
+    }
+
+    public function test_admin_button_is_only_offered_to_the_owner(): void
+    {
+        $this->actingAs($this->userWithRole('Büro'))->get('/')
+            ->assertInertia(fn ($page) => $page->where('canManageTextTemplates', false));
+
+        $this->actingAs($this->userWithRole('Inhaber'))->get('/')
+            ->assertInertia(fn ($page) => $page->where('canManageTextTemplates', true));
+    }
+
+    private function userWithRole(string $role): User
+    {
+        $employee = Employee::create(['name' => "Test {$role}", 'role' => $role]);
+
+        return User::factory()->create(['employee_id' => $employee->id]);
     }
 }

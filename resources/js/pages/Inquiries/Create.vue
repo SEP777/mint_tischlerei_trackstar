@@ -5,6 +5,7 @@ import { channelIcons, dateInDays } from '../../helpers.js';
 
 defineProps({
     channels: Object,
+    recentTextTemplates: Array, // die 3 zuletzt von mir verwendeten, neueste zuerst
     textTemplates: Array,
 });
 
@@ -105,6 +106,13 @@ const submit = () => form.post('/anfragen');
 
                 <div class="field">
                     <label for="next_step">Was ist der nächste Schritt? <span class="req">*</span></label>
+                    <div v-if="recentTextTemplates.length" class="choices">
+                        <span class="sub choices-label">Zuletzt verwendet:</span>
+                        <button v-for="text in recentTextTemplates" :key="text" type="button"
+                                :class="['choice', 'recent', { on: form.next_step === text }]" @click="form.next_step = text">
+                            {{ text }}
+                        </button>
+                    </div>
                     <div class="choices">
                         <button v-for="text in textTemplates" :key="text" type="button"
                                 :class="['choice', { on: form.next_step === text }]" @click="form.next_step = text">
