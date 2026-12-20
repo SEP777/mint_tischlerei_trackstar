@@ -48,46 +48,46 @@ class InquiryController extends Controller
     /** Formular „Neue Anfrage“. */
     public function create(Request $request)
     {
-        // Die drei zuletzt verwendeten Bausteine dieses Benutzers zuerst, danach der Rest alphabetisch.
-        $recent = $request->user()->usedTextTemplates()->orderByPivot('used_at', 'desc')->limit(3)->pluck('text');
-
-        return Inertia::render('Inquiries/Create', [
-            'channels' => Inquiry::CHANNELS,
-            'recentTextTemplates' => $recent,
-            'textTemplates' => TextTemplate::whereNotIn('text', $recent)->orderBy('text')->pluck('text'),
-        ]);
+        return Inertia::render('Inquiries/Create', $this->formProps($request));
     }
 
     /** Neue Anfrage speichern und im Verlauf festhalten, wer sie erfasst hat. */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'channel' => ['required', Rule::in(array_keys(Inquiry::CHANNELS))],
-            'customer_name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string|max:255',
-            'subject' => 'required|string|max:255',
-            'description' => 'nullable|string|max:5000',
-            'employee_id' => 'nullable|exists:employees,id', // leer = „noch offen“
-            'next_step' => 'required|string|max:255',
-            'due_date' => 'required|date',
-        ]);
-
-        $inquiry = Inquiry::create($data);
+        $inquiry = new Inquiry($this->validated($request));
+        $inquiry->updated_by = $request->user()->id;
+        $inquiry->save();
         $inquiry->activities()->create([
             'employee_id' => $request->user()->employee_id,
             'text' => 'Anfrage erfasst per '.Inquiry::CHANNELS[$inquiry->channel],
         ]);
-
-        // Wurde ein Textbaustein unverändert übernommen, als „zuletzt verwendet“ merken.
-        // shortcut: used_at ist sekundengenau – zwei Verwendungen in derselben Sekunde haben keine feste Reihenfolge.
-        $template = TextTemplate::where('text', $inquiry->next_step)->first();
-        if ($template) {
-            $request->user()->usedTextTemplates()->syncWithoutDetaching([$template->id => ['used_at' => now()]]);
-        }
+        $this->rememberTextTemplate($request, $inquiry->next_step);
 
         return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} gespeichert.");
+    }
+
+    /** Dasselbe Formular, mit den Daten der Anfrage gefüllt. */
+    public function edit(Request $request, Inquiry $inquiry)
+    {
+        return Inertia::render('Inquiries/Create', [
+            ...$this->formProps($request),
+            'inquiry' => $inquiry->load('updatedByUser:id,name'),
+        ]);
+    }
+
+    /** Änderungen speichern; festgehalten wird, wer zuletzt geändert hat (Zeit: updated_at). */
+    public function update(Request $request, Inquiry $inquiry)
+    {
+        $inquiry->fill($this->validated($request));
+        $inquiry->updated_by = $request->user()->id;
+        $inquiry->save();
+        $inquiry->activities()->create([
+            'employee_id' => $request->user()->employee_id,
+            'text' => 'Anfrage geändert',
+        ]);
+        $this->rememberTextTemplate($request, $inquiry->next_step);
+
+        return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} geändert.");
     }
 
     /** Anfrage löschen: nur mit Begründung, festgehalten wird wer gelöscht hat. */
@@ -103,5 +103,43 @@ class InquiryController extends Controller
         });
 
         return back()->with('success', "Anfrage von {$inquiry->customer_name} gelöscht.");
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'channel' => ['required', Rule::in(array_keys(Inquiry::CHANNELS))],
+            'customer_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:255',
+            'subject' => 'required|string|max:255',
+            'description' => 'nullable|string|max:5000',
+            'employee_id' => 'nullable|exists:employees,id', // leer = „noch offen“
+            'next_step' => 'required|string|max:255',
+            'due_date' => 'required|date',
+        ]);
+    }
+
+    private function formProps(Request $request): array
+    {
+        // Die drei zuletzt verwendeten Bausteine dieses Benutzers zuerst, danach der Rest alphabetisch.
+        $recent = $request->user()->usedTextTemplates()->orderByPivot('used_at', 'desc')->limit(3)->pluck('text');
+
+        return [
+            'channels' => Inquiry::CHANNELS,
+            'recentTextTemplates' => $recent,
+            'textTemplates' => TextTemplate::whereNotIn('text', $recent)->orderBy('text')->pluck('text'),
+        ];
+    }
+
+    /** Wurde ein Textbaustein unverändert übernommen, als „zuletzt verwendet“ merken. */
+    private function rememberTextTemplate(Request $request, string $nextStep): void
+    {
+        // shortcut: used_at ist sekundengenau – zwei Verwendungen in derselben Sekunde haben keine feste Reihenfolge.
+        $template = TextTemplate::where('text', $nextStep)->first();
+        if ($template) {
+            $request->user()->usedTextTemplates()->syncWithoutDetaching([$template->id => ['used_at' => now()]]);
+        }
     }
 }

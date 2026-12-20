@@ -17,6 +17,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [InquiryController::class, 'index'])->name('inquiries.index');
     Route::get('/anfragen/neu', [InquiryController::class, 'create'])->name('inquiries.create');
     Route::post('/anfragen', [InquiryController::class, 'store'])->name('inquiries.store');
+    Route::get('/anfragen/{inquiry}/bearbeiten', [InquiryController::class, 'edit'])->name('inquiries.edit');
+    Route::put('/anfragen/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');
     Route::delete('/anfragen/{inquiry}', [InquiryController::class, 'destroy'])->name('inquiries.destroy');
 
     // Adminbereich: nur für den Inhaber (Regel in AppServiceProvider).

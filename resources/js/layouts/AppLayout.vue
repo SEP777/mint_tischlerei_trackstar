@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import Logo from '../components/Logo.vue';
 
 const page = usePage();
 
@@ -15,7 +16,7 @@ const toggleTheme = () => {
 
 <template>
     <header>
-        <Link href="/" class="logo"><span class="mark">▦</span>Trackstar <small>Tischlerei Brinkmann</small></Link>
+        <Link href="/" class="logo"><Logo /><small>Tischlerei Brinkmann</small></Link>
         <div class="spacer"></div>
         <span class="who">
             Angemeldet: <b>{{ page.props.user.name }}</b>

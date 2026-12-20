@@ -112,7 +112,10 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     </td>
                     <td>{{ inquiry.next_step }}</td>
                     <td :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
-                    <td><button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button></td>
+                    <td class="row-actions">
+                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
+                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -128,7 +131,10 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
                 <div class="bottom">
                     <span>→ {{ inquiry.next_step }}</span>
-                    <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
+                    <span class="row-actions">
+                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
+                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
+                    </span>
                 </div>
             </div>
         </div>

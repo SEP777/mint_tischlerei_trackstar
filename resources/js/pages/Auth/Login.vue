@@ -1,5 +1,6 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
+import Logo from '../../components/Logo.vue';
 
 const form = useForm({
     email: '',
@@ -12,7 +13,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
 
 <template>
     <div class="login">
-        <div class="logo">Trackstar <small>Tischlerei Brinkmann</small></div>
+        <div class="logo"><Logo /><small>Tischlerei Brinkmann</small></div>
 
         <form class="panel" @submit.prevent="submit">
             <h1>Anmelden</h1>

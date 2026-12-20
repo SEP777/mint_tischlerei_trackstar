@@ -1,9 +1,10 @@
 <script setup>
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
-import { channelIcons, dateInDays } from '../../helpers.js';
+import { channelIcons, dateInDays, formatDateTime } from '../../helpers.js';
 
-defineProps({
+const props = defineProps({
+    inquiry: Object, // gesetzt = bearbeiten, leer = neue Anfrage
     channels: Object,
     recentTextTemplates: Array, // die 3 zuletzt von mir verwendeten, neueste zuerst
     textTemplates: Array,
@@ -11,17 +12,19 @@ defineProps({
 
 const page = usePage();
 
+const inquiry = props.inquiry;
 const form = useForm({
-    channel: 'telefon',
-    customer_name: '',
-    phone: '',
-    email: '',
-    address: '',
-    subject: '',
-    description: '',
-    employee_id: page.props.currentEmployeeId ?? '', // vorausgewählt: wer gerade am Gerät sitzt
-    next_step: '',
-    due_date: dateInDays(1),
+    channel: inquiry?.channel ?? 'telefon',
+    customer_name: inquiry?.customer_name ?? '',
+    phone: inquiry?.phone ?? '',
+    email: inquiry?.email ?? '',
+    address: inquiry?.address ?? '',
+    subject: inquiry?.subject ?? '',
+    description: inquiry?.description ?? '',
+    // neu: vorausgewählt ist, wer gerade am Gerät sitzt
+    employee_id: (inquiry ? inquiry.employee_id : page.props.currentEmployeeId) ?? '',
+    next_step: inquiry?.next_step ?? '',
+    due_date: inquiry?.due_date ?? dateInDays(1),
 });
 
 const dueShortcuts = [
@@ -31,13 +34,17 @@ const dueShortcuts = [
     { label: 'Nächste Woche', days: 7 },
 ];
 
-const submit = () => form.post('/anfragen');
+const submit = () => (inquiry ? form.put(`/anfragen/${inquiry.id}`) : form.post('/anfragen'));
 </script>
 
 <template>
     <AppLayout>
         <Link href="/" class="sub">← Zurück zur Übersicht</Link>
-        <h1>Neue Anfrage</h1>
+        <h1>{{ inquiry ? 'Anfrage bearbeiten' : 'Neue Anfrage' }}</h1>
+        <p v-if="inquiry" class="sub">
+            Zuletzt geändert: {{ formatDateTime(inquiry.updated_at) }}
+            <template v-if="inquiry.updated_by_user"> von <b>{{ inquiry.updated_by_user.name }}</b></template>
+        </p>
 
         <form class="columns" @submit.prevent="submit">
             <div class="panel">
@@ -137,7 +144,7 @@ const submit = () => form.post('/anfragen');
                 </div>
 
                 <div class="actions">
-                    <button type="submit" class="btn primary" :disabled="form.processing">Anfrage speichern</button>
+                    <button type="submit" class="btn primary" :disabled="form.processing">{{ inquiry ? 'Änderungen speichern' : 'Anfrage speichern' }}</button>
                     <Link href="/" class="btn">Abbrechen</Link>
                 </div>
             </div>

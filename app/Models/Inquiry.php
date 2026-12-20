@@ -49,6 +49,11 @@ class Inquiry extends Model
         return $this->belongsTo(User::class, 'deleted_by');
     }
 
+    public function updatedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class)->latest();
