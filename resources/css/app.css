@@ -126,3 +126,5 @@ header nav { display: flex; gap: 8px; }
 /* Bearbeiten */
 .row-actions { white-space: nowrap; }
 a.icon-btn { text-decoration: none; display: inline-block; }
+.contact { display: block; text-decoration: none; }
+.contact:hover { color: var(--text); text-decoration: underline; }

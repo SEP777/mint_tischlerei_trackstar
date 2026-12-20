@@ -103,7 +103,11 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
             </thead>
             <tbody>
                 <tr v-for="inquiry in inquiries" :key="inquiry.id" :class="{ overdue: isOverdue(inquiry) }">
-                    <td><b>{{ inquiry.customer_name }}</b><div class="sub">{{ inquiry.phone || inquiry.email }}</div></td>
+                    <td>
+                        <b>{{ inquiry.customer_name }}</b>
+                        <a v-if="inquiry.phone" :href="`tel:${inquiry.phone.replace(/\s/g, '')}`" class="sub contact">{{ inquiry.phone }}</a>
+                        <a v-if="inquiry.email" :href="`mailto:${inquiry.email}`" class="sub contact">{{ inquiry.email }}</a>
+                    </td>
                     <td>{{ inquiry.subject }}</td>
                     <td class="sub">{{ channelIcons[inquiry.channel] }} {{ channels[inquiry.channel] }}</td>
                     <td>
