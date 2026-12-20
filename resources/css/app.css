@@ -53,11 +53,6 @@ tr.overdue td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 /* Kleine Helfer */
 .sub { color: var(--muted); font-size: 13px; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
-.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.status-neu { background: var(--blue-bg); color: var(--blue); }
-.status-in_arbeit { background: var(--amber-bg); color: var(--amber); }
-.status-wartet { background: #eee; color: #555; }
-.status-erledigt { background: var(--green-bg); color: var(--green); }
 .due-overdue, .nobody { color: var(--red); font-weight: 700; }
 .due-today { color: var(--amber); font-weight: 700; }
 

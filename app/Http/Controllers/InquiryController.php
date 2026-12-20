@@ -42,7 +42,6 @@ class InquiryController extends Controller
                 'niemand' => Inquiry::open()->whereNull('employee_id')->count(),
             ],
             'channels' => Inquiry::CHANNELS,
-            'statuses' => Inquiry::STATUSES,
         ]);
     }
 

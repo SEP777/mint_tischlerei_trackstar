@@ -10,7 +10,6 @@ const props = defineProps({
     search: String,
     counts: Object,
     channels: Object,
-    statuses: Object,
 });
 
 const tabs = [
@@ -99,7 +98,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
             <thead>
                 <tr>
                     <th>Kunde</th><th>Anliegen</th><th>Kanal</th><th>Zuständig</th>
-                    <th>Nächster Schritt</th><th>Fällig</th><th>Status</th><th></th>
+                    <th>Nächster Schritt</th><th>Fällig</th><th></th>
                 </tr>
             </thead>
             <tbody>
@@ -113,7 +112,6 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     </td>
                     <td>{{ inquiry.next_step }}</td>
                     <td :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
-                    <td><span :class="['badge', `status-${inquiry.status}`]">{{ statuses[inquiry.status] }}</span></td>
                     <td><button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button></td>
                 </tr>
             </tbody>
