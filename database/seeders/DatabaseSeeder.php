@@ -11,6 +11,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Läuft bei jedem Container-Start mit: nur in eine leere Datenbank Beispieldaten schreiben.
+        if (Employee::exists()) {
+            return;
+        }
+
         $chef = Employee::create(['name' => 'Herr Brinkmann', 'role' => 'Inhaber']);
         $sabine = Employee::create(['name' => 'Sabine', 'role' => 'Büro']);
         Employee::create(['name' => 'Jana', 'role' => 'Büro']);

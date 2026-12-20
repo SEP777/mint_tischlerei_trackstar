@@ -67,7 +67,7 @@ class Inquiry extends Model
     {
         $query->where(function (Builder $query) use ($term) {
             foreach (['customer_name', 'phone', 'email', 'address', 'subject', 'description'] as $column) {
-                $query->orWhere($column, 'like', "%{$term}%");
+                $query->orWhereLike($column, "%{$term}%"); // ohne Groß-/Kleinschreibung, auch unter Postgres
             }
         });
     }

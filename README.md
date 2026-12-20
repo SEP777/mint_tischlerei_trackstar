@@ -7,14 +7,24 @@ Jede offene Anfrage hat genau einen Zuständigen (oder steht rot unter „Nieman
 
 ## Starten (unter 5 Minuten)
 
-Voraussetzungen: PHP 8.3+, Composer, Node 20+.
+Einzige Voraussetzung: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bzw. Docker Engine unter Linux).
 
 ```bash
-composer setup        # installiert alles, legt die SQLite-DB an und lädt Beispieldaten
-php artisan serve     # → http://127.0.0.1:8000
+docker compose up -d --build     # erster Start dauert ein paar Minuten (Image wird gebaut)
 ```
 
-Beispieldaten zurücksetzen: `php artisan migrate:fresh --seed` · Tests: `php artisan test`
+→ **http://localhost:8080** – Datenbank, Tabellen und Beispieldaten werden beim ersten Start automatisch angelegt.
+
+| Aufgabe | Befehl |
+|---|---|
+| Stoppen | `docker compose down` |
+| Nach Code-Änderung neu bauen | `docker compose up -d --build` |
+| Alles zurücksetzen (inkl. Daten) | `docker compose down -v` |
+| Anderer Port / eigenes DB-Passwort | `.env` neben `docker-compose.yml` mit `APP_PORT=8090` bzw. `DB_PASSWORD=…` |
+
+Im Paket: PHP 8.3 mit Apache, Laravel 13, PostgreSQL 17. Ohne Docker (Entwicklung mit SQLite): `composer setup && php artisan serve`, Tests: `php artisan test`.
+
+**Warum Apache im Container und keine VHost-Einrichtung beim Kunden?** Der Betrieb hat keine IT. Alles, was der Kunde selbst konfigurieren muss, ist eine Fehlerquelle. Deshalb bringt das Image seinen Webserver fertig konfiguriert mit (`docker/apache.conf`) und lauscht auf einem Port. Hat ein Kunde schon einen Nginx oder Apache (z. B. für HTTPS), leitet der nur auf diesen Port weiter, ganz ohne PHP-Konfiguration auf dem Host.
 
 ## Technik
 
@@ -27,4 +37,5 @@ Laravel 13 + Vue 3 über Inertia (der Standardweg von Laravel für Vue, ohne sep
 | `database/seeders/DatabaseSeeder.php` | Beispieldaten (Fälligkeiten relativ zu heute) |
 | `resources/js/pages/` | Seiten (Vue) |
 | `resources/js/helpers.js` | Fälligkeit als Text („seit 2 Tagen“, „heute“) |
+| `Dockerfile`, `docker-compose.yml`, `docker/` | Image (PHP + Apache + App), Postgres, Start-Skript |
 | `docs/mockups/` | Klickfreie HTML-Mockups + Screenshots |

@@ -36,9 +36,9 @@ class InquiryOverviewTest extends TestCase
         );
     }
 
-    public function test_search_finds_by_place(): void
+    public function test_search_finds_by_place_ignoring_case(): void
     {
-        $this->get('/?suche=Rastede')->assertInertia(fn (Assert $page) => $page
+        $this->get('/?suche=rastede')->assertInertia(fn (Assert $page) => $page
             ->has('inquiries', 1)
             ->where('inquiries.0.customer_name', 'Schulze, Anna')
         );
