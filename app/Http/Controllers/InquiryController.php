@@ -13,7 +13,7 @@ class InquiryController extends Controller
     /** Übersicht mit Filter-Reitern und Suche. */
     public function index(Request $request)
     {
-        $me = $request->session()->get('employee_id');
+        $me = $request->user()->employee_id;
         $filter = $request->query('filter', 'offen');
         $search = $request->query('suche');
 
@@ -70,7 +70,7 @@ class InquiryController extends Controller
 
         $inquiry = Inquiry::create($data);
         $inquiry->activities()->create([
-            'employee_id' => $request->session()->get('employee_id'),
+            'employee_id' => $request->user()->employee_id,
             'text' => 'Anfrage erfasst per '.Inquiry::CHANNELS[$inquiry->channel],
         ]);
 

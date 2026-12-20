@@ -5,7 +5,7 @@ Jede offene Anfrage hat genau einen Zuständigen (oder steht rot unter „Nieman
 
 > Stand: Übersicht, Anfrage erfassen, Textbausteine. Detailansicht und vollständige README folgen.
 
-**Was es kann:** Anfragen erfassen (mit Textbausteinen oder Freitext für den nächsten Schritt), Übersicht mit „Meine“, „Überfällig“, „Niemand zuständig“, Suche, Handyansicht, Textbausteine im Adminbereich pflegen.
+**Was es kann:** Login pro Mitarbeiter, Anfragen erfassen (mit Textbausteinen oder Freitext für den nächsten Schritt), Übersicht mit „Meine“, „Überfällig“, „Niemand zuständig“, Suche, Handyansicht, Textbausteine im Adminbereich pflegen.
 
 **Qualität & Auslieferung:** Jeder Push läuft durch automatische Tests (gegen Postgres) und einen Docker-Build. Nur wenn alles grün ist, wird `main` automatisch auf den Server deployt (`.github/workflows/ci.yml`, Einrichtung in [docs/SERVER.md](docs/SERVER.md#schritt-6--automatisches-deployment-über-github-einmalig-einrichten)).
 
@@ -18,6 +18,8 @@ docker compose up -d --build     # erster Start dauert ein paar Minuten (Image w
 ```
 
 → **http://localhost:8080** – Datenbank, Tabellen und Beispieldaten werden beim ersten Start automatisch angelegt.
+
+**Demo-Zugänge** (Passwort jeweils `trackstar`): `herr.brinkmann@tischlerei.test` (Inhaber), `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur) – weitere: `jana@…`, `kai@…`.
 
 | Aufgabe | Befehl |
 |---|---|
@@ -38,6 +40,7 @@ Laravel 13 + Vue 3 über Inertia (der Standardweg von Laravel für Vue, ohne sep
 | Wo | Was |
 |---|---|
 | `app/Models/Inquiry.php` | Anfrage, Kanäle, Status, Filter (offen, überfällig, Suche) |
+| `app/Http/Controllers/Auth/LoginController.php` | Anmelden / Abmelden (Laravel-Standard `Auth::attempt`) |
 | `app/Http/Controllers/InquiryController.php` | Übersicht, Anfrage erfassen |
 | `app/Http/Controllers/TextTemplateController.php` | Adminbereich Textbausteine |
 | `lang/de/validation.php` | Deutsche Fehlermeldungen |

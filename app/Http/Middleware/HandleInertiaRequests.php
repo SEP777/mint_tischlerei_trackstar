@@ -38,10 +38,11 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            // Auf jeder Seite verfügbar: wer gerade am Gerät sitzt und wen es zur Auswahl gibt.
-            'employees' => fn () => Employee::orderBy('name')->get(['id', 'name', 'role']),
+            // Auf jeder Seite verfügbar: wer angemeldet ist und wen es als Zuständige gibt.
+            'user' => fn () => $request->user()?->only('name'),
+            'employees' => fn () => $request->user() ? Employee::orderBy('name')->get(['id', 'name', 'role']) : [],
             'flash' => fn () => $request->session()->get('success'),
-            'currentEmployeeId' => fn () => $request->session()->get('employee_id'),
+            'currentEmployeeId' => fn () => $request->user()?->employee_id,
         ];
     }
 }

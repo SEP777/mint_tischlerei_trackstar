@@ -1,24 +1,26 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\TextTemplateController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [InquiryController::class, 'index'])->name('inquiries.index');
-Route::get('/anfragen/neu', [InquiryController::class, 'create'])->name('inquiries.create');
-Route::post('/anfragen', [InquiryController::class, 'store'])->name('inquiries.store');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1'); // max. 5 Versuche pro Minute
+});
 
-// Adminbereich. shortcut: ohne Login offen für alle – mit Benutzerverwaltung auf Inhaber/Büro beschränken.
-Route::get('/admin/textbausteine', [TextTemplateController::class, 'index'])->name('text-templates.index');
-Route::post('/admin/textbausteine', [TextTemplateController::class, 'store'])->name('text-templates.store');
-Route::put('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'update'])->name('text-templates.update');
-Route::delete('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'destroy'])->name('text-templates.destroy');
+// Alles Weitere nur mit Anmeldung.
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-// „Ich bin …“: merkt sich in der Sitzung, wer gerade am Gerät sitzt (bewusst kein Login im Prototyp).
-Route::post('/ich-bin', function (Request $request) {
-    $data = $request->validate(['employee_id' => 'nullable|exists:employees,id']);
-    $request->session()->put('employee_id', $data['employee_id'] ?? null);
+    Route::get('/', [InquiryController::class, 'index'])->name('inquiries.index');
+    Route::get('/anfragen/neu', [InquiryController::class, 'create'])->name('inquiries.create');
+    Route::post('/anfragen', [InquiryController::class, 'store'])->name('inquiries.store');
 
-    return back();
-})->name('whoami');
+    // Adminbereich. shortcut: jeder angemeldete Mitarbeiter darf hinein – bei Bedarf auf Inhaber/Büro beschränken.
+    Route::get('/admin/textbausteine', [TextTemplateController::class, 'index'])->name('text-templates.index');
+    Route::post('/admin/textbausteine', [TextTemplateController::class, 'store'])->name('text-templates.store');
+    Route::put('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'update'])->name('text-templates.update');
+    Route::delete('/admin/textbausteine/{textTemplate}', [TextTemplateController::class, 'destroy'])->name('text-templates.destroy');
+});

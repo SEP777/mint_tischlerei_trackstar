@@ -3,12 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\TextTemplate;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TextTemplateAdminTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_templates_can_be_created_changed_and_deleted(): void
     {

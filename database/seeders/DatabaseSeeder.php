@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Employee;
 use App\Models\Inquiry;
 use App\Models\TextTemplate;
+use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 
 /** Beispieldaten. Fälligkeiten sind relativ zu heute, damit „überfällig“ immer etwas zeigt. */
@@ -22,10 +24,26 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (Employee::exists()) {
-            return;
+        if (! Employee::exists()) {
+            $this->seedEmployeesAndInquiries();
         }
 
+        // Ein Login pro Mitarbeiter, z. B. sabine@tischlerei.test.
+        // shortcut: gemeinsames Demo-Passwort „trackstar“ – für echten Betrieb pro Person setzen lassen.
+        if (! User::exists()) {
+            foreach (Employee::all() as $employee) {
+                User::create([
+                    'name' => $employee->name,
+                    'email' => Str::slug($employee->name, '.').'@tischlerei.test',
+                    'password' => 'trackstar',
+                    'employee_id' => $employee->id,
+                ]);
+            }
+        }
+    }
+
+    private function seedEmployeesAndInquiries(): void
+    {
         $chef = Employee::create(['name' => 'Herr Brinkmann', 'role' => 'Inhaber']);
         $sabine = Employee::create(['name' => 'Sabine', 'role' => 'Büro']);
         Employee::create(['name' => 'Jana', 'role' => 'Büro']);

@@ -25,5 +25,6 @@ return [
         'next_step' => 'Nächster Schritt',
         'due_date' => 'Fälligkeit',
         'text' => 'Textbaustein',
+        'password' => 'Passwort',
     ],
 ];

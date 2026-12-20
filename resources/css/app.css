@@ -82,3 +82,13 @@ h2 { font-size: 13px; margin: 0 0 12px; text-transform: uppercase; letter-spacin
 .list-row .grow { flex: 1; }
 header nav { display: flex; gap: 8px; }
 @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+
+/* Anmeldung */
+.login { max-width: 380px; margin: 10vh auto; padding: 0 16px; }
+.login .logo { font-weight: 800; font-size: 22px; color: var(--wood-dark); margin-bottom: 16px; text-align: center; }
+.login .logo small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 14px; }
+.checkbox input { width: auto; }
+.btn.wide { width: 100%; justify-content: center; }
+.who { font-size: 14px; }
+.link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
