@@ -6,6 +6,7 @@ use App\Models\Inquiry;
 use App\Models\TextTemplate;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class InquiryController extends Controller
@@ -17,15 +18,17 @@ class InquiryController extends Controller
         $filter = $request->query('filter', 'offen');
         $search = $request->query('suche');
 
-        $inquiries = Inquiry::with('employee')
-            ->when($filter === 'erledigt',
-                fn ($query) => $query->where('status', 'erledigt'),
-                fn ($query) => $query->open())
+        $inquiries = Inquiry::with('employee', 'deletedByUser:id,name')
+            ->when($filter === 'geloescht', fn ($query) => $query->onlyTrashed())
+            ->when($filter === 'erledigt', fn ($query) => $query->where('status', 'erledigt'))
+            ->when(! in_array($filter, ['erledigt', 'geloescht']), fn ($query) => $query->open())
             ->when($filter === 'meine', fn ($query) => $query->assignedTo($me))
             ->when($filter === 'ueberfaellig', fn ($query) => $query->overdue())
             ->when($filter === 'niemand', fn ($query) => $query->whereNull('employee_id'))
             ->when($search, fn ($query) => $query->search($search))
-            ->orderBy('due_date')
+            ->when($filter === 'geloescht',
+                fn ($query) => $query->latest('deleted_at'),
+                fn ($query) => $query->orderBy('due_date'))
             ->get();
 
         return Inertia::render('Inquiries/Index', [
@@ -86,5 +89,20 @@ class InquiryController extends Controller
         }
 
         return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} gespeichert.");
+    }
+
+    /** Anfrage löschen: nur mit Begründung, festgehalten wird wer gelöscht hat. */
+    public function destroy(Request $request, Inquiry $inquiry)
+    {
+        $data = $request->validate(['reason' => 'required|string|min:5|max:1000']);
+
+        DB::transaction(function () use ($inquiry, $data, $request) {
+            $inquiry->deleted_by = $request->user()->id;
+            $inquiry->deletion_reason = $data['reason'];
+            $inquiry->save();
+            $inquiry->delete(); // setzt deleted_at (SoftDeletes)
+        });
+
+        return back()->with('success', "Anfrage von {$inquiry->customer_name} gelöscht.");
     }
 }

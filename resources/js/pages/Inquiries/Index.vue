@@ -1,8 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
-import { channelIcons, dueLabel, dueClass, daysUntil } from '../../helpers.js';
+import { channelIcons, dueLabel, dueClass, daysUntil, formatDateTime } from '../../helpers.js';
 
 const props = defineProps({
     inquiries: Array,
@@ -19,7 +19,10 @@ const tabs = [
     { key: 'ueberfaellig', label: 'Überfällig', warn: true },
     { key: 'niemand', label: 'Niemand zuständig', warn: true },
     { key: 'erledigt', label: 'Erledigt' },
+    { key: 'geloescht', label: 'Gelöscht' },
 ];
+
+const showDeleted = computed(() => props.filter === 'geloescht');
 
 // Suche: kurz nach dem letzten Tastendruck neu laden.
 const searchText = ref(props.search ?? '');
@@ -32,6 +35,23 @@ watch(searchText, (value) => {
 });
 
 const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquiry.due_date) < 0;
+
+// Löschen: Dialog mit Pflicht-Begründung. Der Server merkt sich, wer gelöscht hat.
+const deleteDialog = ref(null);
+const toDelete = ref(null);
+const deleteForm = useForm({ reason: '' });
+
+function askDelete(inquiry) {
+    toDelete.value = inquiry;
+    deleteForm.reset();
+    deleteForm.clearErrors();
+    deleteDialog.value.showModal();
+}
+
+const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, {
+    preserveScroll: true,
+    onSuccess: () => deleteDialog.value.close(),
+});
 </script>
 
 <template>
@@ -49,12 +69,37 @@ const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquir
 
         <div v-if="inquiries.length === 0" class="empty">Keine Anfragen in dieser Ansicht. 👍</div>
 
+        <!-- Gelöscht: wer, wann, warum -->
+        <template v-else-if="showDeleted">
+            <table>
+                <thead>
+                    <tr><th>Kunde</th><th>Anliegen</th><th>Gelöscht von</th><th>Wann</th><th>Begründung</th></tr>
+                </thead>
+                <tbody>
+                    <tr v-for="inquiry in inquiries" :key="inquiry.id">
+                        <td><b>{{ inquiry.customer_name }}</b><div class="sub">{{ inquiry.phone || inquiry.email }}</div></td>
+                        <td>{{ inquiry.subject }}</td>
+                        <td>{{ inquiry.deleted_by_user?.name }}</td>
+                        <td>{{ formatDateTime(inquiry.deleted_at) }}</td>
+                        <td>{{ inquiry.deletion_reason }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cards">
+                <div v-for="inquiry in inquiries" :key="inquiry.id" class="card">
+                    <div class="top"><b>{{ inquiry.customer_name }}</b><span class="sub">{{ formatDateTime(inquiry.deleted_at) }}</span></div>
+                    <div class="sub">{{ inquiry.subject }} · gelöscht von {{ inquiry.deleted_by_user?.name }}</div>
+                    <div>„{{ inquiry.deletion_reason }}“</div>
+                </div>
+            </div>
+        </template>
+
         <!-- PC: Tabelle -->
         <table v-else>
             <thead>
                 <tr>
                     <th>Kunde</th><th>Anliegen</th><th>Kanal</th><th>Zuständig</th>
-                    <th>Nächster Schritt</th><th>Fällig</th><th>Status</th>
+                    <th>Nächster Schritt</th><th>Fällig</th><th>Status</th><th></th>
                 </tr>
             </thead>
             <tbody>
@@ -69,12 +114,13 @@ const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquir
                     <td>{{ inquiry.next_step }}</td>
                     <td :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
                     <td><span :class="['badge', `status-${inquiry.status}`]">{{ statuses[inquiry.status] }}</span></td>
+                    <td><button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button></td>
                 </tr>
             </tbody>
         </table>
 
         <!-- Handy: Karten -->
-        <div class="cards">
+        <div v-if="!showDeleted" class="cards">
             <div v-for="inquiry in inquiries" :key="inquiry.id" :class="['card', { overdue: isOverdue(inquiry) }]">
                 <div class="top">
                     <b>{{ inquiry.customer_name }}</b>
@@ -82,8 +128,29 @@ const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquir
                 </div>
                 <div class="sub">{{ inquiry.subject }} · {{ channelIcons[inquiry.channel] }}
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
-                <div>→ {{ inquiry.next_step }}</div>
+                <div class="bottom">
+                    <span>→ {{ inquiry.next_step }}</span>
+                    <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
+                </div>
             </div>
         </div>
+
+        <dialog ref="deleteDialog" class="dialog">
+            <form v-if="toDelete" @submit.prevent="confirmDelete">
+                <h2>Anfrage löschen?</h2>
+                <p><b>{{ toDelete.customer_name }}</b> – {{ toDelete.subject }}</p>
+                <div class="field">
+                    <label for="reason">Begründung <span class="req">*</span></label>
+                    <textarea id="reason" v-model="deleteForm.reason" rows="3"
+                              placeholder="z. B. „Doppelt erfasst“ oder „Kunde hat abgesagt“"></textarea>
+                    <div v-if="deleteForm.errors.reason" class="error">{{ deleteForm.errors.reason }}</div>
+                    <div class="hint">Wird mit deinem Namen gespeichert und ist unter „Gelöscht“ einsehbar.</div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn danger" :disabled="deleteForm.processing">Löschen</button>
+                    <button type="button" class="btn" @click="deleteDialog.close()">Abbrechen</button>
+                </div>
+            </form>
+        </dialog>
     </AppLayout>
 </template>

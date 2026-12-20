@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Eine Kundenanfrage. Jede offene Anfrage hat einen nächsten Schritt mit Fälligkeitsdatum. */
 class Inquiry extends Model
 {
+    use SoftDeletes; // Löschen setzt nur deleted_at – die Anfrage bleibt nachvollziehbar erhalten
+
     public const CHANNELS = [
         'telefon' => 'Telefon',
         'email' => 'E-Mail',
@@ -38,6 +41,12 @@ class Inquiry extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /** Wer die Anfrage gelöscht hat. */
+    public function deletedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function activities(): HasMany

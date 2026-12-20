@@ -94,3 +94,12 @@ header nav { display: flex; gap: 8px; }
 .link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .choices-label { align-self: center; }
 .choice.recent { border-color: var(--wood); }
+
+/* Löschen */
+.icon-btn { background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; cursor: pointer; font-size: 16px; opacity: .55; }
+.icon-btn:hover { opacity: 1; border-color: var(--line); background: #fff; }
+.card .bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.dialog { border: 0; border-radius: 12px; padding: 20px; width: min(460px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.dialog::backdrop { background: rgba(0,0,0,.35); }
+.dialog textarea { width: 100%; }

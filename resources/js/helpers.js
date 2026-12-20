@@ -39,3 +39,8 @@ export function dateInDays(days) {
     const day = String(date.getDate()).padStart(2, '0');
     return `${date.getFullYear()}-${month}-${day}`;
 }
+
+/** Zeitpunkt lesbar, z. B. "20.12.2026, 15:42". */
+export function formatDateTime(isoString) {
+    return new Date(isoString).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+}

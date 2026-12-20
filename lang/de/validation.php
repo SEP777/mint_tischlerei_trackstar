@@ -9,6 +9,9 @@ return [
     'in' => 'Bitte eine gültige Auswahl für :attribute treffen.',
     'exists' => 'Die Auswahl für :attribute gibt es nicht.',
     'string' => ':attribute muss Text sein.',
+    'min' => [
+        'string' => ':attribute muss mindestens :min Zeichen lang sein.',
+    ],
     'max' => [
         'string' => ':attribute darf höchstens :max Zeichen lang sein.',
     ],
@@ -26,5 +29,6 @@ return [
         'due_date' => 'Fälligkeit',
         'text' => 'Textbaustein',
         'password' => 'Passwort',
+        'reason' => 'Begründung',
     ],
 ];
