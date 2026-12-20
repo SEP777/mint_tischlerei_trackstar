@@ -27,8 +27,8 @@ header .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; 
 /* Logo (components/Logo.vue) */
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-mark { width: 34px; height: 34px; }
-.brand-name { display: inline-flex; align-items: center; color: #d4914f; font-weight: 900; font-size: 22px; letter-spacing: -.5px; }
-.brand-star { width: .9em; height: .9em; margin: 0 .01em; }
+.brand-name { color: #d4914f; font-weight: 900; font-size: 22px; letter-spacing: -.5px; }
+.brand-star { width: .86em; height: .74em; vertical-align: baseline; overflow: visible; margin: 0 .02em 0 .04em; }
 .theme-toggle { background: none; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; color: inherit; font-size: 16px; width: 36px; height: 36px; cursor: pointer; }
 header .logo small { font-weight: 400; opacity: .75; margin-left: 6px; }
 header .spacer { flex: 1; }
