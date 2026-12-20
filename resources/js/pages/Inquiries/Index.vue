@@ -17,7 +17,7 @@ const tabs = [
     { key: 'meine', label: 'Meine' },
     { key: 'ueberfaellig', label: 'Überfällig', warn: true },
     { key: 'niemand', label: 'Niemand zuständig', warn: true },
-    { key: 'erledigt', label: 'Erledigt' },
+    { key: 'erledigt', label: 'Vergangene Aufträge' },
     { key: 'geloescht', label: 'Gelöscht' },
 ];
 
@@ -46,6 +46,12 @@ function askDelete(inquiry) {
     deleteForm.clearErrors();
     deleteDialog.value.showModal();
 }
+
+const complete = (inquiry) => {
+    if (confirm(`Anfrage von ${inquiry.customer_name} als erledigt markieren?`)) {
+        router.patch(`/anfragen/${inquiry.id}/erledigt`, {}, { preserveScroll: true });
+    }
+};
 
 const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}/bearbeiten`);
 const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, {
@@ -117,8 +123,10 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                         <span v-else class="nobody">– niemand –</span>
                     </td>
                     <td>{{ inquiry.next_step }}</td>
-                    <td :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
+                    <td v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</td>
+                    <td v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
                     <td class="row-actions">
+                        <button v-if="inquiry.status !== 'erledigt'" class="btn done" @click="complete(inquiry)">✓ Erledigt</button>
                         <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
                         <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
                     </td>
@@ -132,13 +140,15 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                  @dblclick="open(inquiry)">
                 <div class="top">
                     <b>{{ inquiry.customer_name }}</b>
-                    <span :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</span>
+                    <span v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</span>
+                    <span v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</span>
                 </div>
                 <div class="sub">{{ inquiry.subject }} · {{ channelIcons[inquiry.channel] }}
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
                 <div class="bottom">
                     <span>→ {{ inquiry.next_step }}</span>
                     <span class="row-actions">
+                        <button v-if="inquiry.status !== 'erledigt'" class="btn done" @click="complete(inquiry)">✓ Erledigt</button>
                         <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
                         <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
                     </span>

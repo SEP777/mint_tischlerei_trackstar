@@ -129,3 +129,4 @@ a.icon-btn { text-decoration: none; display: inline-block; }
 .contact { display: block; text-decoration: none; }
 .contact:hover { color: var(--text); text-decoration: underline; }
 .openable { cursor: pointer; }
+.btn.done { padding: 4px 10px; font-size: 13px; color: var(--green-text); border-color: var(--green); background: var(--green-bg); margin-right: 4px; }

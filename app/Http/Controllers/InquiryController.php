@@ -26,9 +26,9 @@ class InquiryController extends Controller
             ->when($filter === 'ueberfaellig', fn ($query) => $query->overdue())
             ->when($filter === 'niemand', fn ($query) => $query->whereNull('employee_id'))
             ->when($search, fn ($query) => $query->search($search))
-            ->when($filter === 'geloescht',
-                fn ($query) => $query->latest('deleted_at'),
-                fn ($query) => $query->orderBy('due_date'))
+            ->when($filter === 'geloescht', fn ($query) => $query->latest('deleted_at'))
+            ->when($filter === 'erledigt', fn ($query) => $query->latest('updated_at')) // zuletzt erledigt zuerst
+            ->orderBy('due_date')
             ->get();
 
         return Inertia::render('Inquiries/Index', [
@@ -88,6 +88,20 @@ class InquiryController extends Controller
         $this->rememberTextTemplate($request, $inquiry->next_step);
 
         return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} geändert.");
+    }
+
+    /** Als erledigt markieren: landet unter „Vergangene Aufträge“. */
+    public function complete(Request $request, Inquiry $inquiry)
+    {
+        $inquiry->status = 'erledigt';
+        $inquiry->updated_by = $request->user()->id;
+        $inquiry->save();
+        $inquiry->activities()->create([
+            'employee_id' => $request->user()->employee_id,
+            'text' => 'Als erledigt markiert',
+        ]);
+
+        return back()->with('success', "Anfrage von {$inquiry->customer_name} erledigt.");
     }
 
     /** Anfrage löschen: nur mit Begründung, festgehalten wird wer gelöscht hat. */
