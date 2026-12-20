@@ -36,6 +36,7 @@ watch(searchText, (value) => {
 const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquiry.due_date) < 0;
 
 // Löschen: Dialog mit Pflicht-Begründung. Der Server merkt sich, wer gelöscht hat.
+const helpDialog = ref(null);
 const deleteDialog = ref(null);
 const toDelete = ref(null);
 const deleteForm = useForm({ reason: '' });
@@ -69,6 +70,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 {{ tab.label }}
                 <span v-if="counts[tab.key] !== undefined" class="count">{{ counts[tab.key] }}</span>
             </Link>
+            <button class="icon-btn help-btn" title="Kurzanleitung" aria-label="Kurzanleitung" @click="helpDialog.showModal()">?</button>
         </nav>
 
         <input v-model="searchText" class="search" placeholder="Suchen: Name, Telefon, Ort, Stichwort …">
@@ -155,6 +157,35 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 </div>
             </div>
         </div>
+
+        <!-- Kurzanleitung zum „?“ neben den Reitern -->
+        <dialog ref="helpDialog" class="dialog help">
+            <h2>Kurzanleitung</h2>
+            <p><b>Was du hier siehst:</b> alle Kundenanfragen – egal ob per Telefon, E-Mail, Website oder WhatsApp.
+                Zu jeder steht, <b>wer sich kümmert</b>, <b>was als Nächstes passiert</b> und <b>bis wann</b>.</p>
+            <p><b>Wozu:</b> Keine Anfrage bleibt liegen. Rot hinterlegt = überfällig, „niemand“ = noch nicht verteilt.</p>
+            <p><b>Die Reiter:</b></p>
+            <ul>
+                <li><b>Alle offenen</b> – alles, was noch zu tun ist, nach Fälligkeit sortiert</li>
+                <li><b>Meine</b> – nur das, worum du dich kümmerst</li>
+                <li><b>Überfällig</b> – Termin verpasst, bitte zuerst erledigen</li>
+                <li><b>Niemand zuständig</b> – muss noch jemandem zugeteilt werden</li>
+                <li><b>Vergangene Aufträge</b> – abgeschlossene Anfragen</li>
+                <li><b>Gelöscht</b> – wer was warum gelöscht hat</li>
+            </ul>
+            <p><b>Was du machen kannst:</b></p>
+            <ul>
+                <li><b>+ Neue Anfrage</b> (oben) – Anfrage erfassen</li>
+                <li><span class="done-icon">✓</span> – Anfrage als erledigt markieren</li>
+                <li><b>✎</b> oder <b>Doppelklick</b> auf die Zeile – Anfrage ändern, z. B. nächsten Schritt eintragen</li>
+                <li><b>🗑</b> – löschen (nur mit Begründung)</li>
+                <li>Telefonnummer oder E-Mail anklicken – direkt anrufen oder schreiben</li>
+                <li>Suchfeld – nach Name, Telefon, Ort oder Stichwort suchen</li>
+            </ul>
+            <div class="actions">
+                <button type="button" class="btn primary" @click="helpDialog.close()">Verstanden</button>
+            </div>
+        </dialog>
 
         <dialog ref="deleteDialog" class="dialog">
             <form v-if="toDelete" @submit.prevent="confirmDelete">

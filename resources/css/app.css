@@ -130,3 +130,8 @@ a.icon-btn { text-decoration: none; display: inline-block; }
 .contact:hover { color: var(--text); text-decoration: underline; }
 .openable { cursor: pointer; }
 .icon-btn.done { color: var(--green); border-color: var(--green); opacity: 1; font-weight: 700; margin-right: 4px; }
+.tabs .help-btn { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border-color: var(--line); font-weight: 700; color: var(--muted); opacity: 1; }
+.dialog.help { width: min(560px, 94vw); font-size: 14px; }
+.dialog.help ul { margin: 0 0 12px; padding-left: 18px; }
+.dialog.help li { margin-bottom: 3px; }
+.done-icon { color: var(--green); font-weight: 700; border: 1px solid var(--green); border-radius: 6px; padding: 0 5px; }
