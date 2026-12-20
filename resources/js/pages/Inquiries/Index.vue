@@ -126,7 +126,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     <td v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</td>
                     <td v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
                     <td class="row-actions">
-                        <button v-if="inquiry.status !== 'erledigt'" class="btn done" @click="complete(inquiry)">✓ Erledigt</button>
+                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)">✓</button>
                         <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
                         <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
                     </td>
@@ -148,7 +148,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 <div class="bottom">
                     <span>→ {{ inquiry.next_step }}</span>
                     <span class="row-actions">
-                        <button v-if="inquiry.status !== 'erledigt'" class="btn done" @click="complete(inquiry)">✓ Erledigt</button>
+                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)">✓</button>
                         <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
                         <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
                     </span>
