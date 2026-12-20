@@ -1,0 +1,138 @@
+<script setup>
+import { Link, useForm, usePage } from '@inertiajs/vue3';
+import AppLayout from '../../layouts/AppLayout.vue';
+import { channelIcons, dateInDays } from '../../helpers.js';
+
+defineProps({
+    channels: Object,
+    textTemplates: Array,
+});
+
+const page = usePage();
+
+const form = useForm({
+    channel: 'telefon',
+    customer_name: '',
+    phone: '',
+    email: '',
+    address: '',
+    subject: '',
+    description: '',
+    employee_id: page.props.currentEmployeeId ?? '', // vorausgewählt: wer gerade am Gerät sitzt
+    next_step: '',
+    due_date: dateInDays(1),
+});
+
+const dueShortcuts = [
+    { label: 'Heute', days: 0 },
+    { label: 'Morgen', days: 1 },
+    { label: 'In 3 Tagen', days: 3 },
+    { label: 'Nächste Woche', days: 7 },
+];
+
+const submit = () => form.post('/anfragen');
+</script>
+
+<template>
+    <AppLayout>
+        <Link href="/" class="sub">← Zurück zur Übersicht</Link>
+        <h1>Neue Anfrage</h1>
+
+        <form class="columns" @submit.prevent="submit">
+            <div class="panel">
+                <h2>Wer fragt an?</h2>
+
+                <div class="field">
+                    <label>Wie kam die Anfrage rein? <span class="req">*</span></label>
+                    <div class="choices">
+                        <button v-for="(label, key) in channels" :key="key" type="button"
+                                :class="['choice', { on: form.channel === key }]" @click="form.channel = key">
+                            {{ channelIcons[key] }} {{ label }}
+                        </button>
+                    </div>
+                    <div v-if="form.errors.channel" class="error">{{ form.errors.channel }}</div>
+                </div>
+
+                <div class="field">
+                    <label for="customer_name">Name <span class="req">*</span></label>
+                    <input id="customer_name" v-model="form.customer_name" autofocus>
+                    <div v-if="form.errors.customer_name" class="error">{{ form.errors.customer_name }}</div>
+                </div>
+
+                <div class="columns">
+                    <div class="field">
+                        <label for="phone">Telefon</label>
+                        <input id="phone" v-model="form.phone" type="tel">
+                        <div v-if="form.errors.phone" class="error">{{ form.errors.phone }}</div>
+                    </div>
+                    <div class="field">
+                        <label for="email">E-Mail</label>
+                        <input id="email" v-model="form.email" type="email">
+                        <div v-if="form.errors.email" class="error">{{ form.errors.email }}</div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="address">Ort / Adresse</label>
+                    <input id="address" v-model="form.address">
+                </div>
+
+                <div class="field">
+                    <label for="subject">Worum geht es? (kurz) <span class="req">*</span></label>
+                    <input id="subject" v-model="form.subject" placeholder="z. B. Einbauschrank Dachschräge">
+                    <div v-if="form.errors.subject" class="error">{{ form.errors.subject }}</div>
+                </div>
+
+                <div class="field">
+                    <label for="description">Details</label>
+                    <textarea id="description" v-model="form.description" rows="4"></textarea>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Wie geht es weiter?</h2>
+
+                <div class="field">
+                    <label for="employee_id">Wer kümmert sich? <span class="req">*</span></label>
+                    <select id="employee_id" v-model="form.employee_id">
+                        <option value="">Noch offen</option>
+                        <option v-for="employee in page.props.employees" :key="employee.id" :value="employee.id">
+                            {{ employee.name }} ({{ employee.role }})
+                        </option>
+                    </select>
+                    <div class="hint">„Noch offen“ → die Anfrage steht rot unter „Niemand zuständig“.</div>
+                </div>
+
+                <div class="field">
+                    <label for="next_step">Was ist der nächste Schritt? <span class="req">*</span></label>
+                    <div class="choices">
+                        <button v-for="text in textTemplates" :key="text" type="button"
+                                :class="['choice', { on: form.next_step === text }]" @click="form.next_step = text">
+                            {{ text }}
+                        </button>
+                    </div>
+                    <input id="next_step" v-model="form.next_step" placeholder="Baustein antippen oder frei schreiben">
+                    <div v-if="form.errors.next_step" class="error">{{ form.errors.next_step }}</div>
+                </div>
+
+                <div class="field">
+                    <label for="due_date">Bis wann? <span class="req">*</span></label>
+                    <div class="choices">
+                        <button v-for="shortcut in dueShortcuts" :key="shortcut.days" type="button"
+                                :class="['choice', { on: form.due_date === dateInDays(shortcut.days) }]"
+                                @click="form.due_date = dateInDays(shortcut.days)">
+                            {{ shortcut.label }}
+                        </button>
+                    </div>
+                    <input id="due_date" v-model="form.due_date" type="date">
+                    <div v-if="form.errors.due_date" class="error">{{ form.errors.due_date }}</div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn primary" :disabled="form.processing">Anfrage speichern</button>
+                    <Link href="/" class="btn">Abbrechen</Link>
+                </div>
+            </div>
+        </form>
+    </AppLayout>
+</template>

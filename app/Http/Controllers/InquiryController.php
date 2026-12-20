@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
+use App\Models\TextTemplate;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -39,5 +41,39 @@ class InquiryController extends Controller
             'channels' => Inquiry::CHANNELS,
             'statuses' => Inquiry::STATUSES,
         ]);
+    }
+
+    /** Formular „Neue Anfrage“. */
+    public function create()
+    {
+        return Inertia::render('Inquiries/Create', [
+            'channels' => Inquiry::CHANNELS,
+            'textTemplates' => TextTemplate::orderBy('text')->pluck('text'),
+        ]);
+    }
+
+    /** Neue Anfrage speichern und im Verlauf festhalten, wer sie erfasst hat. */
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'channel' => ['required', Rule::in(array_keys(Inquiry::CHANNELS))],
+            'customer_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:255',
+            'subject' => 'required|string|max:255',
+            'description' => 'nullable|string|max:5000',
+            'employee_id' => 'nullable|exists:employees,id', // leer = „noch offen“
+            'next_step' => 'required|string|max:255',
+            'due_date' => 'required|date',
+        ]);
+
+        $inquiry = Inquiry::create($data);
+        $inquiry->activities()->create([
+            'employee_id' => $request->session()->get('employee_id'),
+            'text' => 'Anfrage erfasst per '.Inquiry::CHANNELS[$inquiry->channel],
+        ]);
+
+        return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} gespeichert.");
     }
 }

@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // Auf jeder Seite verfügbar: wer gerade am Gerät sitzt und wen es zur Auswahl gibt.
             'employees' => fn () => Employee::orderBy('name')->get(['id', 'name', 'role']),
+            'flash' => fn () => $request->session()->get('success'),
             'currentEmployeeId' => fn () => $request->session()->get('employee_id'),
         ];
     }

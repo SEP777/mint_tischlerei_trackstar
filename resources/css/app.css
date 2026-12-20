@@ -35,7 +35,6 @@ input, textarea, select { font: inherit; padding: 9px 12px; border: 1px solid va
 table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: #faf8f5; }
 td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tbody tr { cursor: pointer; }
 tbody tr:hover { background: #fbfaf7; }
 tr.overdue td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 
@@ -61,3 +60,25 @@ tr.overdue td:first-child { box-shadow: inset 4px 0 0 var(--red); }
 .status-erledigt { background: var(--green-bg); color: var(--green); }
 .due-overdue, .nobody { color: var(--red); font-weight: 700; }
 .due-today { color: var(--amber); font-weight: 700; }
+
+/* Formulare */
+h1 { font-size: 22px; margin: 8px 0 16px; }
+h2 { font-size: 13px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+.field input, .field textarea, .field select { width: 100%; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.error { font-size: 13px; color: var(--red); margin-top: 4px; }
+.req { color: var(--red); }
+.choices { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.choice { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.choice.on { background: var(--wood); color: #fff; border-color: var(--wood); }
+.actions { display: flex; gap: 10px; margin-top: 8px; }
+.flash { background: var(--green-bg); color: var(--green); border: 1px solid #b7dfc4; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-weight: 600; }
+.list-row { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.list-row:last-child { border-bottom: 0; }
+.list-row .grow { flex: 1; }
+header nav { display: flex; gap: 8px; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }

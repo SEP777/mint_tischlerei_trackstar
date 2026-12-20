@@ -144,11 +144,62 @@ Fertig → **https://tischlerei.sep-7.de** (Benutzer `mintcode` + das gewählte 
 
 ---
 
+## Schritt 6 – Automatisches Deployment über GitHub (einmalig einrichten)
+
+Ablauf danach bei **jedem Push oder Merge auf `main`**:
+
+```
+Push auf main ──> GitHub Actions: Tests gegen Postgres + Docker-Build
+                     │ alles grün?
+                     ├── nein → Abbruch, Server bleibt unverändert
+                     └── ja   → SSH zum Server → scripts/deploy.sh (git pull + docker compose up -d --build)
+```
+
+Bei Pull Requests laufen nur die Tests, deployt wird erst nach dem Merge.
+
+**1. Auf dem Server** einen eigenen Schlüssel nur fürs Deployment anlegen. Die Zeile in `authorized_keys`
+erzwingt, dass dieser Schlüssel **ausschließlich** das Deploy-Skript ausführen darf – keine Shell, kein Tunnel.
+
+```bash
+cd /opt/trackstar && git pull                    # holt scripts/deploy.sh auf den Server
+ssh-keygen -t ed25519 -f /root/.ssh/github_deploy -N "" -C github-deploy
+echo "command=\"sh /opt/trackstar/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat /root/.ssh/github_deploy.pub)" >> /root/.ssh/authorized_keys
+```
+
+**2. Drei Werte für GitHub ausgeben:**
+
+```bash
+cat /root/.ssh/github_deploy              # → DEPLOY_SSH_KEY (alles, inkl. BEGIN/END-Zeilen)
+ssh-keyscan -t ed25519 tischlerei.sep-7.de  # → DEPLOY_KNOWN_HOSTS (die Zeile ohne #)
+```
+
+**3. Auf GitHub** im Repo → Settings → Secrets and variables → Actions → *New repository secret*:
+
+| Name | Wert |
+|---|---|
+| `DEPLOY_SSH_KEY` | privater Schlüssel aus Schritt 2 |
+| `DEPLOY_KNOWN_HOSTS` | Zeile aus `ssh-keyscan` (schützt davor, mit einem falschen Server zu reden) |
+| `DEPLOY_HOST` | `tischlerei.sep-7.de` |
+
+**4. Privaten Schlüssel vom Server löschen** – er wird dort nicht gebraucht, nur bei GitHub:
+
+```bash
+rm /root/.ssh/github_deploy
+```
+
+**5. Testen:** auf GitHub unter *Actions* den letzten Lauf von „Tests und Deploy“ öffnen → *Re-run all jobs*.
+Im Job „deploy“ steht am Ende `Deploy fertig: <Commit>`.
+
+Empfohlen: Repo → Settings → Branches → Regel für `main` → *Require status checks to pass* mit „tests“.
+Dann lässt sich auch kein Pull Request mit roten Tests mergen.
+
+---
+
 ## Betrieb
 
 | Aufgabe | Befehl (in `/opt/trackstar`) |
 |---|---|
-| Neue Version einspielen | `sudo git pull && sudo docker compose up -d --build` |
+| Neue Version einspielen | passiert automatisch (Schritt 6); von Hand: `sh scripts/deploy.sh` |
 | Logs ansehen | `sudo docker compose logs -f app` |
 | Stoppen / Starten | `sudo docker compose stop` / `sudo docker compose start` |
 | Beispieldaten komplett zurücksetzen | `sudo docker compose down -v && sudo docker compose up -d` |

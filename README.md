@@ -3,7 +3,11 @@
 Prototyp für die MintCode-Testaufgabe. Ziel: **Keine Kundenanfrage bleibt mehr liegen.**
 Jede offene Anfrage hat genau einen Zuständigen (oder steht rot unter „Niemand zuständig“), einen nächsten Schritt und ein Fälligkeitsdatum.
 
-> Stand: Grundgerüst. Die vollständige README mit Entscheidungen, Annahmen usw. folgt.
+> Stand: Übersicht, Anfrage erfassen, Textbausteine. Detailansicht und vollständige README folgen.
+
+**Was es kann:** Anfragen erfassen (mit Textbausteinen oder Freitext für den nächsten Schritt), Übersicht mit „Meine“, „Überfällig“, „Niemand zuständig“, Suche, Handyansicht, Textbausteine im Adminbereich pflegen.
+
+**Qualität & Auslieferung:** Jeder Push läuft durch automatische Tests (gegen Postgres) und einen Docker-Build. Nur wenn alles grün ist, wird `main` automatisch auf den Server deployt (`.github/workflows/ci.yml`, Einrichtung in [docs/SERVER.md](docs/SERVER.md#schritt-6--automatisches-deployment-über-github-einmalig-einrichten)).
 
 ## Starten (unter 5 Minuten)
 
@@ -34,7 +38,11 @@ Laravel 13 + Vue 3 über Inertia (der Standardweg von Laravel für Vue, ohne sep
 | Wo | Was |
 |---|---|
 | `app/Models/Inquiry.php` | Anfrage, Kanäle, Status, Filter (offen, überfällig, Suche) |
-| `app/Http/Controllers/InquiryController.php` | Übersicht |
+| `app/Http/Controllers/InquiryController.php` | Übersicht, Anfrage erfassen |
+| `app/Http/Controllers/TextTemplateController.php` | Adminbereich Textbausteine |
+| `lang/de/validation.php` | Deutsche Fehlermeldungen |
+| `tests/Feature/` | Automatische Tests |
+| `scripts/deploy.sh` | Update auf dem Server |
 | `database/seeders/DatabaseSeeder.php` | Beispieldaten (Fälligkeiten relativ zu heute) |
 | `resources/js/pages/` | Seiten (Vue) |
 | `resources/js/helpers.js` | Fälligkeit als Text („seit 2 Tagen“, „heute“) |

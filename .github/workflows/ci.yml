@@ -1,0 +1,87 @@
+# Bei jedem Push und Pull Request: Tests (gegen Postgres wie auf dem Server) + Docker-Image bauen.
+# Nur bei Push auf main und nur wenn alles grün ist: auf den Server deployen.
+name: Tests und Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false # ein laufendes Deploy nie abbrechen
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: trackstar_test
+          POSTGRES_USER: trackstar
+          POSTGRES_PASSWORD: trackstar
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: trackstar_test
+      DB_USERNAME: trackstar
+      DB_PASSWORD: trackstar
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3' # gleiche Version wie im Docker-Image
+          extensions: pdo_pgsql
+          coverage: none
+
+      - name: PHP-Abhängigkeiten
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Frontend bauen (die Seiten brauchen das Vite-Manifest)
+        run: npm ci && npm run build
+
+      - name: App vorbereiten
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Tests
+        run: php artisan test
+
+      - name: Docker-Image bauen (bricht der Build, wird nicht deployt)
+        run: docker build -t trackstar-check .
+
+  deploy:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Server aktualisieren
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "::warning::Deploy-Secrets fehlen (siehe docs/SERVER.md) – Deploy übersprungen."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Der Schlüssel darf auf dem Server nur scripts/deploy.sh ausführen (siehe docs/SERVER.md).
+          ssh -i ~/.ssh/deploy_key "root@$SSH_HOST"

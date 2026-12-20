@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Employee;
 use App\Models\Inquiry;
+use App\Models\TextTemplate;
 use Illuminate\Database\Seeder;
 
 /** Beispieldaten. Fälligkeiten sind relativ zu heute, damit „überfällig“ immer etwas zeigt. */
@@ -11,7 +12,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Läuft bei jedem Container-Start mit: nur in eine leere Datenbank Beispieldaten schreiben.
+        // Läuft bei jedem Container-Start mit: jeden Teil nur einmal anlegen, nie doppelt.
+        if (! TextTemplate::exists()) {
+            foreach ([
+                'Zurückrufen', 'Aufmaßtermin vereinbaren', 'Aufmaß vor Ort', 'Angebot schreiben',
+                'Angebot nachfassen', 'Rückfrage an Kunden senden', 'Muster zeigen', 'Zuständigen festlegen',
+            ] as $text) {
+                TextTemplate::create(['text' => $text]);
+            }
+        }
+
         if (Employee::exists()) {
             return;
         }

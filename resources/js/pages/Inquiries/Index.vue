@@ -32,7 +32,6 @@ watch(searchText, (value) => {
 });
 
 const isOverdue = (inquiry) => inquiry.status !== 'erledigt' && daysUntil(inquiry.due_date) < 0;
-const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}`);
 </script>
 
 <template>
@@ -59,7 +58,7 @@ const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}`);
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="inquiry in inquiries" :key="inquiry.id" :class="{ overdue: isOverdue(inquiry) }" @click="open(inquiry)">
+                <tr v-for="inquiry in inquiries" :key="inquiry.id" :class="{ overdue: isOverdue(inquiry) }">
                     <td><b>{{ inquiry.customer_name }}</b><div class="sub">{{ inquiry.phone || inquiry.email }}</div></td>
                     <td>{{ inquiry.subject }}</td>
                     <td class="sub">{{ channelIcons[inquiry.channel] }} {{ channels[inquiry.channel] }}</td>
@@ -76,8 +75,7 @@ const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}`);
 
         <!-- Handy: Karten -->
         <div class="cards">
-            <Link v-for="inquiry in inquiries" :key="inquiry.id" :href="`/anfragen/${inquiry.id}`"
-                  :class="['card', { overdue: isOverdue(inquiry) }]">
+            <div v-for="inquiry in inquiries" :key="inquiry.id" :class="['card', { overdue: isOverdue(inquiry) }]">
                 <div class="top">
                     <b>{{ inquiry.customer_name }}</b>
                     <span :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</span>
@@ -85,7 +83,7 @@ const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}`);
                 <div class="sub">{{ inquiry.subject }} · {{ channelIcons[inquiry.channel] }}
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
                 <div>→ {{ inquiry.next_step }}</div>
-            </Link>
+            </div>
         </div>
     </AppLayout>
 </template>

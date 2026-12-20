@@ -22,8 +22,13 @@ function switchEmployee(event) {
                 </option>
             </select>
         </label>
+        <nav>
+            <Link href="/admin/textbausteine" class="btn">⚙ Textbausteine</Link>
+            <Link href="/anfragen/neu" class="btn primary">+ Neue Anfrage</Link>
+        </nav>
     </header>
     <main>
+        <div v-if="page.props.flash" class="flash">{{ page.props.flash }}</div>
         <slot />
     </main>
 </template>
