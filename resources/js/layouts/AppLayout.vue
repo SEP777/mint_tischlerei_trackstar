@@ -1,12 +1,24 @@
 <script setup>
+import { ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
+
+// Hell/Dunkel umschalten und im Browser merken (Startwert setzt app.blade.php)
+const theme = ref(document.documentElement.dataset.theme);
+const toggleTheme = () => {
+    theme.value = theme.value === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme.value;
+    localStorage.setItem('theme', theme.value);
+};
 </script>
 
 <template>
     <header>
-        <Link href="/" class="logo">Trackstar <small>Tischlerei Brinkmann</small></Link>
+        <button class="theme-toggle" :title="theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'" @click="toggleTheme">
+            {{ theme === 'dark' ? '☀' : '☾' }}
+        </button>
+        <Link href="/" class="logo"><span class="mark">▦</span>Trackstar <small>Tischlerei Brinkmann</small></Link>
         <div class="spacer"></div>
         <span class="who">
             Angemeldet: <b>{{ page.props.user.name }}</b>
