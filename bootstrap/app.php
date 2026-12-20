@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Auf dem Server sitzt Nginx/Apache (HTTPS) davor. Der Container ist nur ueber localhost erreichbar,
+        // daher duerfen wir dessen X-Forwarded-Headern trauen – sonst erzeugt Laravel http-Links auf einer https-Seite.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);

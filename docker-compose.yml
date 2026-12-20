@@ -1,15 +1,15 @@
 # Start: docker compose up -d   →   http://localhost:8080
-# Einstellungen lassen sich über eine .env-Datei neben dieser Datei überschreiben (z. B. APP_PORT, DB_PASSWORD).
+# Einstellungen lassen sich über eine .env-Datei neben dieser Datei überschreiben (APP_URL, APP_PORT, DB_PASSWORD), siehe docs/SERVER.md.
 services:
   app:
     build: .
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"   # nur lokal erreichbar; von außen geht es über den Webserver (HTTPS)
     environment:
       APP_NAME: Trackstar
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_URL: "http://localhost:${APP_PORT:-8080}"
+      APP_URL: "${APP_URL:-http://localhost:8080}"
       APP_LOCALE: de
       LOG_CHANNEL: stderr
       DB_CONNECTION: pgsql

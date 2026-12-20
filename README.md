@@ -20,6 +20,7 @@ docker compose up -d --build     # erster Start dauert ein paar Minuten (Image w
 | Stoppen | `docker compose down` |
 | Nach Code-Änderung neu bauen | `docker compose up -d --build` |
 | Alles zurücksetzen (inkl. Daten) | `docker compose down -v` |
+| Auf einem Server mit Subdomain + HTTPS | siehe [docs/SERVER.md](docs/SERVER.md) |
 | Anderer Port / eigenes DB-Passwort | `.env` neben `docker-compose.yml` mit `APP_PORT=8090` bzw. `DB_PASSWORD=…` |
 
 Im Paket: PHP 8.3 mit Apache, Laravel 13, PostgreSQL 17. Ohne Docker (Entwicklung mit SQLite): `composer setup && php artisan serve`, Tests: `php artisan test`.
