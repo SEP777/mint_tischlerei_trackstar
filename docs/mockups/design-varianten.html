@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Trackstar – Design-Varianten</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6e0; font: 15px/1.45 "Inter", system-ui, "Segoe UI", Roboto, sans-serif; }
+  .variant { padding: 36px 40px 44px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; }
+  .variant + .variant { border-top: 2px dashed #cfc9bf; }
+  .title { position: absolute; }
+  .caption { width: 100%; text-align: center; font-weight: 700; color: #4a4339; margin-bottom: 18px; font-size: 18px; }
+  .caption small { display: block; font-weight: 400; color: #7a7166; font-size: 14px; }
+  .wrap { width: 1560px; margin: 0 auto; }
+
+  /* Gemeinsames Grundgerüst, Farben kommen aus den Varianten */
+  .desktop { width: 1080px; border-radius: 12px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 10px 30px rgba(60,40,20,.15); }
+  .phone { width: 390px; border-radius: 34px; border: 10px solid #24211d; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: var(--head); color: var(--head-text); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.2px; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--mark-bg); color: var(--mark-text); font-size: 17px; }
+  .logo small { font-weight: 500; opacity: .7; font-size: 13px; }
+  .spacer { flex: 1; }
+  .user { font-size: 13px; opacity: .8; }
+  .btn { border: 0; border-radius: var(--radius); padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--primary); color: var(--primary-text); }
+  .btn.ghost { background: transparent; color: inherit; border: 1px solid var(--line); }
+  .grain { height: 6px; background: var(--grain); }
+  main { padding: 22px 24px 26px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 8px 14px; border-radius: var(--radius); background: var(--tab-bg); color: var(--muted); font-weight: 600; font-size: 14px; }
+  .tab b { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--count-bg); color: var(--count-text); font-size: 12px; }
+  .tab.active { background: var(--tab-active); color: var(--tab-active-text); }
+  .tab.active b { background: rgba(255,255,255,.35); color: inherit; }
+  .search { width: 100%; padding: 11px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); font: inherit; margin-bottom: 14px; color: var(--muted); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 10px 14px; background: var(--th-bg); border-bottom: 1px solid var(--line); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  tr.overdue td:first-child { box-shadow: inset 4px 0 0 var(--alert); }
+  .due-over { color: var(--alert); font-weight: 700; }
+  .due-today { color: var(--warn); font-weight: 700; }
+  .nobody { color: var(--alert); font-style: italic; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--pill-bg); color: var(--pill-text); font-size: 12px; font-weight: 600; }
+
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .card.overdue { border-left: 5px solid var(--alert); }
+  .card .row { display: flex; justify-content: space-between; gap: 8px; }
+  .card .name { font-weight: 700; font-size: 16px; }
+  .card .next { margin: 10px 0; padding: 9px 11px; background: var(--next-bg); border-radius: calc(var(--radius) - 2px); font-size: 14px; }
+  .card .actions { display: flex; gap: 8px; }
+  .card .actions .btn { flex: 1; padding: 12px; text-align: center; }
+  .phone header { padding: 12px 16px; }
+  .phone main { padding: 14px; }
+  .fab { margin: 0 14px 18px; width: calc(100% - 28px); padding: 15px; font-size: 16px; }
+
+  /* Variante A: Werkbank – hellgrün führend, hellorange als Akzent */
+  .a {
+    --bg: #f7f5ef; --card: #fff; --line: #e6e1d6; --text: #2d2a24; --muted: #807766;
+    --head: #fdfcf8; --head-text: #2d2a24; --mark-bg: #9ccc65; --mark-text: #fff;
+    --primary: #8bc34a; --primary-text: #fff; --radius: 10px;
+    --grain: repeating-linear-gradient(90deg, #f6c08a 0 40px, #f9d2a8 40px 90px, #f3b673 90px 120px);
+    --tab-bg: transparent; --tab-active: #e3f2d0; --tab-active-text: #3f6b17; --count-bg: #efe9dc; --count-text: #6b604f;
+    --th-bg: #fbfaf5; --alert: #e0703a; --warn: #d08a1c; --pill-bg: #fdecd9; --pill-text: #9a5a1c; --next-bg: #f1f8e8;
+  }
+  .a .tab.active b { background: #8bc34a; color: #fff; }
+
+  /* Variante B: Hobelspan – hellorange führend, hellgrün als Bestätigung */
+  .b {
+    --bg: #fbf6ee; --card: #fffdf9; --line: #eee2cf; --text: #33291f; --muted: #8a7a66;
+    --head: #f8a65a; --head-text: #fff; --mark-bg: #fff; --mark-text: #f08a2c;
+    --primary: #a5d46a; --primary-text: #2c4a10; --radius: 16px;
+    --grain: linear-gradient(90deg, #f8a65a, #fbc58e 50%, #f8a65a);
+    --tab-bg: #f4eadb; --tab-active: #f8a65a; --tab-active-text: #fff; --count-bg: #fff; --count-text: #8a6a44;
+    --th-bg: #fdf3e6; --alert: #e05a3a; --warn: #e08a1c; --pill-bg: #edf6e0; --pill-text: #4c7a1e; --next-bg: #fdf0e0;
+  }
+  .b .logo .mark { border-radius: 50%; }
+  .b table { border-radius: 16px; }
+  .b .card { box-shadow: 0 2px 8px rgba(160,110,50,.08); border-color: transparent; }
+
+  /* Variante C: Eiche & Kreide – ruhig, dunkles Holz, kleine grün/orange Akzente */
+  .c {
+    --bg: #f3f1ed; --card: #fff; --line: #e2ddd5; --text: #26231f; --muted: #77706a;
+    --head: #3b2f26; --head-text: #f4ede4; --mark-bg: #c98b4e; --mark-text: #fff;
+    --primary: #3b2f26; --primary-text: #fff; --radius: 6px;
+    --grain: repeating-linear-gradient(100deg, #5a4535 0 3px, #4a382b 3px 9px, #6a5140 9px 11px, #4a382b 11px 22px);
+    --tab-bg: transparent; --tab-active: #3b2f26; --tab-active-text: #fff; --count-bg: #e8e2d8; --count-text: #5c5147;
+    --th-bg: #f8f6f2; --alert: #d5652e; --warn: #c28a2a; --pill-bg: #e9f3df; --pill-text: #4a7428; --next-bg: #f6f3ee;
+  }
+  .c .btn.primary.new { background: #7cb342; }
+  .c header .btn.ghost { border-color: rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<div class="wrap" id="tpl-host"></div>
+
+<template id="desktop">
+  <div class="desktop">
+    <header>
+      <div class="logo"><span class="mark">▦</span>Brinkmann <small>Anfragen</small></div>
+      <div class="spacer"></div>
+      <span class="user">Sabine · Abmelden</span>
+      <button class="btn ghost">⚙ Textbausteine</button>
+      <button class="btn primary new">+ Neue Anfrage</button>
+    </header>
+    <div class="grain"></div>
+    <main>
+      <div class="tabs">
+        <span class="tab active">Offen <b>9</b></span><span class="tab">Meine <b>3</b></span>
+        <span class="tab">Überfällig <b>2</b></span><span class="tab">Niemand zuständig <b>2</b></span>
+        <span class="tab">Erledigt</span><span class="tab">Gelöscht</span>
+      </div>
+      <div class="search">🔍 Suchen nach Name, Ort, Telefon …</div>
+      <table>
+        <tr><th>Kunde</th><th>Anliegen</th><th>Kanal</th><th>Zuständig</th><th>Nächster Schritt</th><th>Fällig</th></tr>
+        <tr class="overdue"><td><b>Familie Becker</b><div class="sub">0441 23 45 67</div></td><td>Einbauschrank Dachschräge</td><td><span class="pill">📞 Telefon</span></td><td>Thomas</td><td>Aufmaß vor Ort</td><td class="due-over">seit 2 Tagen</td></tr>
+        <tr><td><b>Meyer GmbH</b><div class="sub">info@meyer-bau.de</div></td><td>Empfangstheke Eiche</td><td><span class="pill">✉ E-Mail</span></td><td>Herr Brinkmann</td><td>Angebot schreiben</td><td class="due-today">heute</td></tr>
+        <tr class="overdue"><td><b>Jansen, Petra</b><div class="sub">0176 555 12 34</div></td><td>Haustür tauschen</td><td><span class="pill">💬 WhatsApp</span></td><td><span class="nobody">– niemand –</span></td><td>Zuständigen festlegen</td><td class="due-over">gestern</td></tr>
+        <tr><td><b>Wagner, Klaus</b><div class="sub">Rastede</div></td><td>Treppe sanieren</td><td><span class="pill">🌐 Website</span></td><td>Jana</td><td>Zurückrufen</td><td>morgen</td></tr>
+        <tr><td><b>Schulte, Anna</b><div class="sub">0441 98 76 54</div></td><td>Küchenfronten neu</td><td><span class="pill">📞 Telefon</span></td><td>Kai</td><td>Muster zeigen</td><td>in 4 Tagen</td></tr>
+      </table>
+    </main>
+  </div>
+</template>
+
+<template id="phone">
+  <div class="phone">
+    <header>
+      <div class="logo"><span class="mark">▦</span>Brinkmann</div>
+      <div class="spacer"></div><span class="user">Thomas</span>
+    </header>
+    <div class="grain"></div>
+    <main>
+      <div class="tabs"><span class="tab">Offen <b>9</b></span><span class="tab active">Meine <b>3</b></span><span class="tab">Überfällig <b>2</b></span></div>
+      <div class="cards">
+        <div class="card overdue">
+          <div class="row"><span class="name">Familie Becker</span><span class="due-over">seit 2 Tagen</span></div>
+          <div class="sub">Einbauschrank Dachschräge · Wiefelstede</div>
+          <div class="next">➜ Aufmaß vor Ort</div>
+          <div class="actions"><span class="btn ghost">📞 Anrufen</span><span class="btn primary">✓ Erledigt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><span class="name">Schulte, Anna</span><span class="sub">in 4 Tagen</span></div>
+          <div class="sub">Küchenfronten neu · Oldenburg</div>
+          <div class="next">➜ Muster zeigen</div>
+          <div class="actions"><span class="btn ghost">📞 Anrufen</span><span class="btn primary">✓ Erledigt</span></div>
+        </div>
+      </div>
+    </main>
+    <button class="btn primary new fab">+ Neue Anfrage</button>
+  </div>
+</template>
+
+<script>
+  const variants = [
+    ['a', 'A · Werkbank', 'Hellgrün führend, hellorange Holzleiste als Akzent – hell, freundlich, viel Weißraum'],
+    ['b', 'B · Hobelspan', 'Hellorange führend, hellgrün für Aktionen – warm, runde Formen, große Tasten'],
+    ['c', 'C · Eiche & Kreide', 'Dunkles Eichenholz im Kopf, Grün/Orange nur als Signal – ruhig und seriös'],
+  ];
+  const host = document.getElementById('tpl-host');
+  for (const [cls, name, desc] of variants) {
+    const section = document.createElement('section');
+    section.id = cls;
+    section.innerHTML = `<div class="caption" style="padding-top:28px">${name}<small>${desc}</small></div>`;
+    const row = document.createElement('div');
+    row.className = 'variant ' + cls;
+    row.append(document.getElementById('desktop').content.cloneNode(true), document.getElementById('phone').content.cloneNode(true));
+    section.append(row);
+    host.append(section);
+  }
+</script>
+</body>
+</html>
