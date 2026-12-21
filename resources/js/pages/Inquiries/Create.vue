@@ -54,8 +54,8 @@ const submit = () => (inquiry ? form.put(`/anfragen/${inquiry.id}`) : form.post(
                     <label>Wie kam die Anfrage rein? <span class="req">*</span></label>
                     <div class="choices">
                         <button v-for="(label, key) in channels" :key="key" type="button"
-                                :class="['choice', { on: form.channel === key }]" @click="form.channel = key">
-                            {{ channelIcons[key] }} {{ label }}
+                                :class="['choice', 'with-icon', { on: form.channel === key }]" @click="form.channel = key">
+                            <component :is="channelIcons[key]" :size="16" /> {{ label }}
                         </button>
                     </div>
                     <div v-if="form.errors.channel" class="error">{{ form.errors.channel }}</div>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import { Check, CircleHelp, Pencil, Trash2 } from 'lucide-vue-next';
 import AppLayout from '../../layouts/AppLayout.vue';
 import { channelIcons, dueLabel, dueClass, daysUntil, formatDateTime } from '../../helpers.js';
 
@@ -70,12 +71,12 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 {{ tab.label }}
                 <span v-if="counts[tab.key] !== undefined" class="count">{{ counts[tab.key] }}</span>
             </Link>
-            <button class="icon-btn help-btn" title="Kurzanleitung" aria-label="Kurzanleitung" @click="helpDialog.showModal()">?</button>
+            <button class="icon-btn help-btn" title="Kurzanleitung" aria-label="Kurzanleitung" @click="helpDialog.showModal()"><CircleHelp :size="20" /></button>
         </nav>
 
         <input v-model="searchText" class="search" placeholder="Suchen: Name, Telefon, Ort, Stichwort …">
 
-        <div v-if="inquiries.length === 0" class="empty">Keine Anfragen in dieser Ansicht. 👍</div>
+        <div v-if="inquiries.length === 0" class="empty">Keine Anfragen in dieser Ansicht.</div>
 
         <!-- Gelöscht: wer, wann, warum -->
         <template v-else-if="showDeleted">
@@ -119,7 +120,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                         <a v-if="inquiry.email" :href="`mailto:${inquiry.email}`" class="sub contact">{{ inquiry.email }}</a>
                     </td>
                     <td>{{ inquiry.subject }}</td>
-                    <td class="sub">{{ channelIcons[inquiry.channel] }} {{ channels[inquiry.channel] }}</td>
+                    <td class="sub"><span class="with-icon"><component :is="channelIcons[inquiry.channel]" :size="15" /> {{ channels[inquiry.channel] }}</span></td>
                     <td>
                         <span v-if="inquiry.employee">{{ inquiry.employee.name }}</span>
                         <span v-else class="nobody">– niemand –</span>
@@ -127,11 +128,11 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     <td>{{ inquiry.next_step }}</td>
                     <td v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</td>
                     <td v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
-                    <td class="row-actions">
-                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)">✓</button>
-                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
-                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
-                    </td>
+                    <td><span class="row-actions">
+                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)"><Check :size="16" :stroke-width="2.5" /></button>
+                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten"><Pencil :size="16" /></Link>
+                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)"><Trash2 :size="16" /></button>
+                    </span></td>
                 </tr>
             </tbody>
         </table>
@@ -145,14 +146,14 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                     <span v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</span>
                     <span v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</span>
                 </div>
-                <div class="sub">{{ inquiry.subject }} · {{ channelIcons[inquiry.channel] }}
+                <div class="sub">{{ inquiry.subject }} · <component :is="channelIcons[inquiry.channel]" :size="14" class="inline-icon" />
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
                 <div class="bottom">
                     <span>→ {{ inquiry.next_step }}</span>
                     <span class="row-actions">
-                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)">✓</button>
-                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten">✎</Link>
-                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)">🗑</button>
+                        <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)"><Check :size="16" :stroke-width="2.5" /></button>
+                        <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten"><Pencil :size="16" /></Link>
+                        <button class="icon-btn" title="Anfrage löschen" @click="askDelete(inquiry)"><Trash2 :size="16" /></button>
                     </span>
                 </div>
             </div>
@@ -176,9 +177,9 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
             <p><b>Was du machen kannst:</b></p>
             <ul>
                 <li><b>+ Neue Anfrage</b> (oben) – Anfrage erfassen</li>
-                <li><span class="done-icon">✓</span> – Anfrage als erledigt markieren</li>
-                <li><b>✎</b> oder <b>Doppelklick</b> auf die Zeile – Anfrage ändern, z. B. nächsten Schritt eintragen</li>
-                <li><b>🗑</b> – löschen (nur mit Begründung)</li>
+                <li><span class="icon-btn done"><Check :size="14" :stroke-width="2.5" /></span> – Anfrage als erledigt markieren</li>
+                <li><span class="icon-btn"><Pencil :size="14" /></span> oder <b>Doppelklick</b> auf die Zeile – Anfrage ändern, z. B. nächsten Schritt eintragen</li>
+                <li><span class="icon-btn"><Trash2 :size="14" /></span> – löschen (nur mit Begründung)</li>
                 <li>Telefonnummer oder E-Mail anklicken – direkt anrufen oder schreiben</li>
                 <li>Suchfeld – nach Name, Telefon, Ort oder Stichwort suchen</li>
             </ul>

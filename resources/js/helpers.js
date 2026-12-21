@@ -1,9 +1,12 @@
+import { Globe, Mail, MessageCircle, Phone, UserRound } from 'lucide-vue-next';
+
+// Icons (Lucide) je Kanal, eingesetzt mit <component :is="channelIcons[key]" />
 export const channelIcons = {
-    telefon: '📞',
-    email: '✉️',
-    website: '🌐',
-    whatsapp: '💬',
-    persoenlich: '🚶',
+    telefon: Phone,
+    email: Mail,
+    website: Globe,
+    whatsapp: MessageCircle,
+    persoenlich: UserRound,
 };
 
 /** Tage von heute bis zum Datum (negativ = in der Vergangenheit). Datum kommt als "2026-12-18". */

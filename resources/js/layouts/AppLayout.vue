@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { Moon, Settings, Sun } from 'lucide-vue-next';
 import Logo from '../components/Logo.vue';
 
 const page = usePage();
@@ -23,11 +24,11 @@ const toggleTheme = () => {
             · <Link href="/logout" method="post" as="button" class="link">Abmelden</Link>
         </span>
         <nav>
-            <Link v-if="page.props.canManageTextTemplates" href="/admin/textbausteine" class="btn">⚙ Textbausteine</Link>
+            <Link v-if="page.props.canManageTextTemplates" href="/admin/textbausteine" class="btn"><Settings :size="16" /> Textbausteine</Link>
             <Link href="/anfragen/neu" class="btn primary">+ Neue Anfrage</Link>
         </nav>
         <button class="theme-toggle" :title="theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'" @click="toggleTheme">
-            {{ theme === 'dark' ? '☀' : '☾' }}
+            <Sun v-if="theme === 'dark'" :size="18" /><Moon v-else :size="18" />
         </button>
     </header>
     <main>

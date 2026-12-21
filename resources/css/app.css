@@ -115,8 +115,8 @@ header nav { display: flex; gap: 8px; }
 .choice.recent { border-color: var(--accent); }
 
 /* Löschen */
-.icon-btn { background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; cursor: pointer; font-size: 16px; opacity: .55; }
-.icon-btn:hover { opacity: 1; border-color: var(--line); background: var(--card); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid transparent; border-radius: 6px; padding: 5px; cursor: pointer; color: var(--muted); vertical-align: middle; }
+.icon-btn:hover { color: var(--text); border-color: var(--line); background: var(--card); }
 .card .bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
 .dialog { border: 0; background: var(--card); color: var(--text); border-radius: 12px; padding: 20px; width: min(460px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
@@ -124,14 +124,18 @@ header nav { display: flex; gap: 8px; }
 .dialog textarea { width: 100%; }
 
 /* Bearbeiten */
-.row-actions { white-space: nowrap; }
-a.icon-btn { text-decoration: none; display: inline-block; }
+.row-actions { display: inline-flex; gap: 6px; white-space: nowrap; }
+a.icon-btn { text-decoration: none; }
 .contact { display: block; text-decoration: none; }
 .contact:hover { color: var(--text); text-decoration: underline; }
 .openable { cursor: pointer; }
-.icon-btn.done { color: var(--green); border-color: var(--green); opacity: 1; font-weight: 700; margin-right: 4px; }
+.icon-btn.done { color: var(--green); border-color: var(--green); }
 .tabs .help-btn { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border-color: var(--line); font-weight: 700; color: var(--muted); opacity: 1; }
 .dialog.help { width: min(560px, 94vw); font-size: 14px; }
 .dialog.help ul { margin: 0 0 12px; padding-left: 18px; }
 .dialog.help li { margin-bottom: 3px; }
-.done-icon { color: var(--green); font-weight: 700; border: 1px solid var(--green); border-radius: 6px; padding: 0 5px; }
+.with-icon { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.inline-icon { vertical-align: -2px; }
+.theme-toggle, .tabs .help-btn { display: inline-flex; align-items: center; justify-content: center; }
+.dialog.help .icon-btn { padding: 2px; border-color: var(--line); cursor: default; }
+.dialog.help .icon-btn.done { border-color: var(--green); }
