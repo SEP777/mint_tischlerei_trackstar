@@ -175,29 +175,35 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
         <!-- Kurzanleitung zum „?“ neben den Reitern -->
         <dialog ref="helpDialog" class="dialog help">
             <h2>Kurzanleitung</h2>
-            <p><b>Was du hier siehst:</b> alle Kundenanfragen – egal ob per Telefon, E-Mail, Website oder WhatsApp.
-                Zu jeder steht, <b>wer sich kümmert</b>, <b>was als Nächstes passiert</b> und <b>bis wann</b>.</p>
-            <p><b>Wozu:</b> Keine Anfrage bleibt liegen. Rot hinterlegt = überfällig, „niemand“ = noch nicht verteilt.</p>
-            <p><b>Die Reiter:</b></p>
-            <ul>
-                <li><b>Alle offenen</b> – alles, was noch zu tun ist, nach Fälligkeit sortiert</li>
-                <li><b>Meine</b> – nur das, worum du dich kümmerst</li>
-                <li><b>Überfällig</b> – Termin verpasst, bitte zuerst erledigen</li>
-                <li><b>Niemand zuständig</b> – muss noch jemandem zugeteilt werden</li>
-                <li><b>Vergangene Aufträge</b> – abgeschlossene Anfragen</li>
-                <li><b>Gelöscht</b> – wer was warum gelöscht hat</li>
-            </ul>
-            <p><b>Was du machen kannst:</b></p>
-            <ul>
-                <li><b>+ Neue Anfrage</b> (oben) – Anfrage erfassen</li>
-                <li><span class="icon-btn done"><Check :size="14" :stroke-width="2.5" /></span> – erledigt markieren, mit kurzer Notiz was gemacht wurde</li>
-                <li><span class="icon-btn"><Pencil :size="14" /></span> oder <b>Doppelklick</b> auf die Zeile – Anfrage ändern, z. B. nächsten Schritt eintragen</li>
-                <li><span class="icon-btn"><Trash2 :size="14" /></span> – löschen (nur mit Begründung)</li>
-                <li>Telefonnummer oder E-Mail anklicken – direkt anrufen oder schreiben</li>
-                <li>Suchfeld – nach Name, Telefon, Ort oder Stichwort suchen</li>
-            </ul>
+            <h3>Übersicht</h3>
+            <p>Diese Ansicht enthält alle Kundenanfragen, unabhängig vom Eingangskanal (Telefon, E-Mail, Website,
+                WhatsApp oder persönlich). Für jede Anfrage sind die zuständige Person, der nächste Arbeitsschritt
+                und die Fälligkeit hinterlegt.</p>
+            <h3>Zweck</h3>
+            <p>Jede Anfrage wird nachverfolgt, bis sie abgeschlossen ist. Überfällige Anfragen sind rot hinterlegt;
+                Anfragen ohne Zuständigkeit sind mit „niemand“ gekennzeichnet.</p>
+            <h3>Ansichten</h3>
+            <dl>
+                <dt>Alle offenen</dt><dd>Sämtliche offenen Anfragen, sortiert nach Fälligkeit</dd>
+                <dt>Meine</dt><dd>Anfragen, für die der angemeldete Benutzer zuständig ist</dd>
+                <dt>Überfällig</dt><dd>Anfragen, deren Fälligkeit überschritten ist – vorrangig zu bearbeiten</dd>
+                <dt>Niemand zuständig</dt><dd>Anfragen, die noch einer Person zugewiesen werden müssen</dd>
+                <dt>Vergangene Aufträge</dt><dd>Abgeschlossene Anfragen mit Vermerk zur Erledigung</dd>
+                <dt>Gelöscht</dt><dd>Entfernte Anfragen mit Angabe von Bearbeiter, Zeitpunkt und Begründung</dd>
+            </dl>
+            <h3>Funktionen</h3>
+            <dl>
+                <dt>+ Neue Anfrage</dt><dd>Erfasst eine neue Kundenanfrage</dd>
+                <dt><span class="icon-btn done"><Check :size="14" :stroke-width="2.5" /></span> Erledigt</dt>
+                <dd>Markiert eine Anfrage als erledigt; ein kurzer Vermerk zur durchgeführten Tätigkeit ist erforderlich</dd>
+                <dt><span class="icon-btn"><Pencil :size="14" /></span> Bearbeiten / Doppelklick</dt>
+                <dd>Öffnet die Anfrage zur Bearbeitung, z. B. um den nächsten Schritt festzulegen</dd>
+                <dt><span class="icon-btn"><Trash2 :size="14" /></span> Löschen</dt><dd>Löscht eine Anfrage; eine Begründung ist erforderlich</dd>
+                <dt>Telefon / E-Mail</dt><dd>Ein Klick startet den Anruf bzw. öffnet das E-Mail-Programm</dd>
+                <dt>Suche</dt><dd>Filtert nach Name, Telefonnummer, Ort oder Stichwort</dd>
+            </dl>
             <div class="actions">
-                <button type="button" class="btn primary" @click="helpDialog.close()">Verstanden</button>
+                <button type="button" class="btn primary" @click="helpDialog.close()">Schließen</button>
             </div>
         </dialog>
 
