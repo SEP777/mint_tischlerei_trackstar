@@ -21,12 +21,13 @@ class CompleteInquiryTest extends TestCase
         $openBefore = Inquiry::open()->count();
         $this->travel(1)->minutes(); // damit „zuletzt erledigt“ eindeutig nach den Beispieldaten liegt
 
-        $this->actingAs($kai)->patch("/anfragen/{$inquiry->id}/erledigt")->assertRedirect();
+        $this->actingAs($kai)->patch("/anfragen/{$inquiry->id}/erledigt", ['note' => 'Angebot per Mail geschickt'])->assertRedirect();
 
         $inquiry->refresh();
         $this->assertSame('erledigt', $inquiry->status);
         $this->assertSame($kai->id, $inquiry->updated_by);
-        $this->assertTrue($inquiry->activities()->where('text', 'Als erledigt markiert')->exists());
+        $this->assertSame('Angebot per Mail geschickt', $inquiry->completion_note);
+        $this->assertTrue($inquiry->activities()->where('text', 'Erledigt: Angebot per Mail geschickt')->exists());
 
         $this->get('/')->assertInertia(fn (Assert $page) => $page
             ->where('counts.offen', $openBefore - 1)
@@ -35,6 +36,14 @@ class CompleteInquiryTest extends TestCase
         $this->get('/?filter=erledigt')->assertInertia(fn (Assert $page) => $page
             ->where('inquiries.0.id', $inquiry->id) // zuletzt erledigt steht oben
         );
+    }
+
+    public function test_note_is_required(): void
+    {
+        $inquiry = Inquiry::open()->first();
+        $this->actingAs(User::first())->patch("/anfragen/{$inquiry->id}/erledigt", ['note' => ''])
+            ->assertSessionHasErrors(['note' => 'Beschreibung fehlt.']);
+        $this->assertNotSame('erledigt', $inquiry->fresh()->status);
     }
 
     public function test_guests_cannot_complete(): void

@@ -49,11 +49,22 @@ function askDelete(inquiry) {
     deleteDialog.value.showModal();
 }
 
-const complete = (inquiry) => {
-    if (confirm(`Anfrage von ${inquiry.customer_name} als erledigt markieren?`)) {
-        router.patch(`/anfragen/${inquiry.id}/erledigt`, {}, { preserveScroll: true });
-    }
-};
+// Erledigen: Dialog fragt, was genau gemacht wurde (landet im Verlauf und unter „Vergangene Aufträge“).
+const completeDialog = ref(null);
+const toComplete = ref(null);
+const completeForm = useForm({ note: '' });
+
+function complete(inquiry) {
+    toComplete.value = inquiry;
+    completeForm.reset();
+    completeForm.clearErrors();
+    completeDialog.value.showModal();
+}
+
+const confirmComplete = () => completeForm.patch(`/anfragen/${toComplete.value.id}/erledigt`, {
+    preserveScroll: true,
+    onSuccess: () => completeDialog.value.close(),
+});
 
 const open = (inquiry) => router.visit(`/anfragen/${inquiry.id}/bearbeiten`);
 const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, {
@@ -125,7 +136,8 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                         <span v-if="inquiry.employee">{{ inquiry.employee.name }}</span>
                         <span v-else class="nobody">– niemand –</span>
                     </td>
-                    <td>{{ inquiry.next_step }}</td>
+                    <td v-if="inquiry.status === 'erledigt'">{{ inquiry.completion_note ?? inquiry.next_step }}</td>
+                    <td v-else>{{ inquiry.next_step }}</td>
                     <td v-if="inquiry.status === 'erledigt'" class="sub">erledigt {{ formatDateTime(inquiry.updated_at) }}</td>
                     <td v-else :class="dueClass(inquiry.due_date)">{{ dueLabel(inquiry.due_date) }}</td>
                     <td><span class="row-actions">
@@ -149,7 +161,8 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
                 <div class="sub">{{ inquiry.subject }} · <component :is="channelIcons[inquiry.channel]" :size="14" class="inline-icon" />
                     · <span :class="{ nobody: !inquiry.employee }">{{ inquiry.employee?.name ?? 'niemand' }}</span></div>
                 <div class="bottom">
-                    <span>→ {{ inquiry.next_step }}</span>
+                    <span v-if="inquiry.status === 'erledigt'">{{ inquiry.completion_note ?? inquiry.next_step }}</span>
+                    <span v-else>→ {{ inquiry.next_step }}</span>
                     <span class="row-actions">
                         <button v-if="inquiry.status !== 'erledigt'" class="icon-btn done" title="Als erledigt markieren" @click="complete(inquiry)"><Check :size="16" :stroke-width="2.5" /></button>
                         <Link :href="`/anfragen/${inquiry.id}/bearbeiten`" class="icon-btn" title="Anfrage bearbeiten"><Pencil :size="16" /></Link>
@@ -177,7 +190,7 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
             <p><b>Was du machen kannst:</b></p>
             <ul>
                 <li><b>+ Neue Anfrage</b> (oben) – Anfrage erfassen</li>
-                <li><span class="icon-btn done"><Check :size="14" :stroke-width="2.5" /></span> – Anfrage als erledigt markieren</li>
+                <li><span class="icon-btn done"><Check :size="14" :stroke-width="2.5" /></span> – erledigt markieren, mit kurzer Notiz was gemacht wurde</li>
                 <li><span class="icon-btn"><Pencil :size="14" /></span> oder <b>Doppelklick</b> auf die Zeile – Anfrage ändern, z. B. nächsten Schritt eintragen</li>
                 <li><span class="icon-btn"><Trash2 :size="14" /></span> – löschen (nur mit Begründung)</li>
                 <li>Telefonnummer oder E-Mail anklicken – direkt anrufen oder schreiben</li>
@@ -186,6 +199,25 @@ const confirmDelete = () => deleteForm.delete(`/anfragen/${toDelete.value.id}`, 
             <div class="actions">
                 <button type="button" class="btn primary" @click="helpDialog.close()">Verstanden</button>
             </div>
+        </dialog>
+
+        <dialog ref="completeDialog" class="dialog">
+            <form v-if="toComplete" @submit.prevent="confirmComplete">
+                <h2>Als erledigt markieren</h2>
+                <p><b>{{ toComplete.customer_name }}</b> – {{ toComplete.subject }}</p>
+                <p class="sub">Nächster Schritt war: <b>{{ toComplete.next_step }}</b></p>
+                <div class="field">
+                    <label for="note">Was wurde gemacht? <span class="req">*</span></label>
+                    <textarea id="note" v-model="completeForm.note" rows="3"
+                              placeholder="z. B. „Angebot geschrieben und per Mail an den Kunden geschickt“"></textarea>
+                    <div v-if="completeForm.errors.note" class="error">{{ completeForm.errors.note }}</div>
+                    <div class="hint">Wird mit deinem Namen gespeichert und ist unter „Vergangene Aufträge“ sichtbar.</div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn success" :disabled="completeForm.processing">Erledigt</button>
+                    <button type="button" class="btn" @click="completeDialog.close()">Abbrechen</button>
+                </div>
+            </form>
         </dialog>
 
         <dialog ref="deleteDialog" class="dialog">

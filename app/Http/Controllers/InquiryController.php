@@ -90,15 +90,18 @@ class InquiryController extends Controller
         return redirect('/')->with('success', "Anfrage von {$inquiry->customer_name} geändert.");
     }
 
-    /** Als erledigt markieren: landet unter „Vergangene Aufträge“. */
+    /** Als erledigt markieren, mit Notiz was gemacht wurde: landet unter „Vergangene Aufträge“. */
     public function complete(Request $request, Inquiry $inquiry)
     {
+        $data = $request->validate(['note' => 'required|string|min:3|max:1000']);
+
         $inquiry->status = 'erledigt';
+        $inquiry->completion_note = $data['note'];
         $inquiry->updated_by = $request->user()->id;
         $inquiry->save();
         $inquiry->activities()->create([
             'employee_id' => $request->user()->employee_id,
-            'text' => 'Als erledigt markiert',
+            'text' => 'Erledigt: '.$data['note'],
         ]);
 
         return back()->with('success', "Anfrage von {$inquiry->customer_name} erledigt.");

@@ -30,5 +30,6 @@ return [
         'text' => 'Textbaustein',
         'password' => 'Passwort',
         'reason' => 'Begründung',
+        'note' => 'Beschreibung',
     ],
 ];
