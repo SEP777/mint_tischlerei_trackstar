@@ -72,22 +72,13 @@ Die Container starten nach einem Server-Neustart von selbst (`restart: unless-st
 
 ## Schritt 4 – Subdomain im Webserver einrichten
 
-Zuerst einen Passwortschutz anlegen. **Trackstar hat im Prototyp noch kein Login** – ohne diesen Schutz
-könnte jeder mit dem Link Anfragen sehen und ändern.
-
 ### Variante A: Nginx
 
 ```bash
-sudo apt install -y apache2-utils
-sudo htpasswd -c /etc/nginx/.htpasswd-trackstar mintcode     # Passwort wird abgefragt
-
 sudo tee /etc/nginx/sites-available/tischlerei.sep-7.de > /dev/null <<'EOF'
 server {
     listen 80;
     server_name tischlerei.sep-7.de;
-
-    auth_basic "Trackstar";
-    auth_basic_user_file /etc/nginx/.htpasswd-trackstar;
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -105,18 +96,10 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ```bash
 sudo a2enmod proxy proxy_http headers
-sudo htpasswd -c /etc/apache2/.htpasswd-trackstar mintcode    # Passwort wird abgefragt
 
 sudo tee /etc/apache2/sites-available/tischlerei.sep-7.de.conf > /dev/null <<'EOF'
 <VirtualHost *:80>
     ServerName tischlerei.sep-7.de
-
-    <Location />
-        AuthType Basic
-        AuthName "Trackstar"
-        AuthUserFile /etc/apache2/.htpasswd-trackstar
-        Require valid-user
-    </Location>
 
     ProxyPreserveHost On
     RequestHeader set X-Forwarded-Proto expr=%{REQUEST_SCHEME}
@@ -140,7 +123,7 @@ sudo certbot --apache -d tischlerei.sep-7.de    # bei Apache
 Certbot ist auf dem Server vermutlich schon da (für Notes). Sonst: `sudo apt install -y certbot python3-certbot-nginx` (bzw. `-apache`).
 Bei der Frage nach Weiterleitung von HTTP auf HTTPS: **ja**.
 
-Fertig → **https://tischlerei.sep-7.de** (Benutzer `mintcode` + das gewählte Passwort).
+Fertig → **https://tischlerei.sep-7.de** (Anmeldung mit den Demo-Benutzern aus [ZUGANGSDATEN.md](ZUGANGSDATEN.md)).
 
 ---
 

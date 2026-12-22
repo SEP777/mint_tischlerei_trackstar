@@ -2,7 +2,7 @@
 
 **Ziel: Keine Kundenanfrage bleibt mehr liegen.** Jede offene Anfrage hat einen Zuständigen, einen nächsten Schritt und ein Fälligkeitsdatum, egal über welchen Kanal sie kam.
 
-**Live-Demo:** https://tischlerei.sep-7.de (Zugang siehe Bewerbungsmail) · **Screenshots:** [docs/screenshots](docs/screenshots)
+**Live-Demo:** https://tischlerei.sep-7.de · **Screenshots:** [docs/screenshots](docs/screenshots)
 
 ## 1. Start in unter 5 Minuten
 
@@ -13,7 +13,7 @@ git clone https://github.com/SEP777/mint_tischlerei_trackstar.git && cd mint_tis
 docker compose up -d --build        # danach http://localhost:8080 öffnen
 ```
 
-Anmelden mit `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur) oder `herr.brinkmann@tischlerei.test` (Inhaber, verwaltet zusätzlich die Textbausteine). Passwort jeweils `trackstar`.
+Die Zugangsdaten aller Demo-Benutzer stehen in [docs/ZUGANGSDATEN.md](docs/ZUGANGSDATEN.md).
 
 ## 2. Entscheidungen
 
