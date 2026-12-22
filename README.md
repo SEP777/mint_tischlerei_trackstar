@@ -1,53 +1,64 @@
 # Trackstar – Anfragen-Tracker für die Tischlerei Brinkmann
 
-Prototyp für die MintCode-Testaufgabe. Ziel: **Keine Kundenanfrage bleibt mehr liegen.**
-Jede offene Anfrage hat genau einen Zuständigen (oder steht rot unter „Niemand zuständig“), einen nächsten Schritt und ein Fälligkeitsdatum.
+**Ziel: Keine Kundenanfrage bleibt mehr liegen.** Jede offene Anfrage hat einen Zuständigen, einen nächsten Schritt und ein Fälligkeitsdatum, egal ob sie per Telefon, E-Mail, Website, WhatsApp oder persönlich kam.
 
-> Stand: Übersicht, Anfrage erfassen, Textbausteine. Detailansicht und vollständige README folgen.
+**Live-Demo:** https://tischlerei.sep-7.de (Zugangsdaten für den Passwortschutz stehen in der Bewerbungsmail) · **Screenshots:** [docs/screenshots](docs/screenshots)
 
-**Was es kann:** Login pro Mitarbeiter, Anfragen erfassen (mit Textbausteinen oder Freitext für den nächsten Schritt), Übersicht mit „Meine“, „Überfällig“, „Niemand zuständig“, Suche, Handyansicht, Textbausteine im Adminbereich pflegen.
+## 1. Start in unter 5 Minuten
 
-**Qualität & Auslieferung:** Jeder Push läuft durch automatische Tests (gegen Postgres) und einen Docker-Build. Nur wenn alles grün ist, wird `main` automatisch auf den Server deployt (`.github/workflows/ci.yml`, Einrichtung in [docs/SERVER.md](docs/SERVER.md#schritt-6--automatisches-deployment-über-github-einmalig-einrichten)).
-
-## Starten (unter 5 Minuten)
-
-Einzige Voraussetzung: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bzw. Docker Engine unter Linux).
+Voraussetzung ist nur [Docker](https://www.docker.com/products/docker-desktop/), alles Weitere steckt im Container.
 
 ```bash
-docker compose up -d --build     # erster Start dauert ein paar Minuten (Image wird gebaut)
+git clone https://github.com/SEP777/mint_tischlerei_trackstar.git && cd mint_tischlerei_trackstar
+docker compose up -d --build        # danach http://localhost:8080 öffnen
 ```
 
-→ **http://localhost:8080** – Datenbank, Tabellen und Beispieldaten werden beim ersten Start automatisch angelegt.
+Beispieldaten entstehen automatisch. Anmelden mit `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur) oder `herr.brinkmann@tischlerei.test` (Inhaber, verwaltet zusätzlich die Textbausteine). Das Passwort ist jeweils `trackstar`.
 
-**Demo-Zugänge** (Passwort jeweils `trackstar`): `herr.brinkmann@tischlerei.test` (Inhaber), `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur) – weitere: `jana@…`, `kai@…`.
+## 2. Entscheidungen
 
-| Aufgabe | Befehl |
-|---|---|
-| Stoppen | `docker compose down` |
-| Nach Code-Änderung neu bauen | `docker compose up -d --build` |
-| Alles zurücksetzen (inkl. Daten) | `docker compose down -v` |
-| Auf einem Server mit Subdomain + HTTPS | siehe [docs/SERVER.md](docs/SERVER.md) |
-| Anderer Port / eigenes DB-Passwort | `.env` neben `docker-compose.yml` mit `APP_PORT=8090` bzw. `DB_PASSWORD=…` |
+- **Der nächste Schritt steht im Mittelpunkt, nicht der Status.** Eine Anfrage bleibt liegen, wenn niemand weiß, was als Nächstes zu tun ist. Deshalb sind *nächster Schritt* und *Fälligkeit* Pflichtfelder. Eine Statusspalte habe ich bewusst wieder entfernt: Pflegeaufwand, der nichts bewegt.
+- **Erfassen wird nie blockiert.** Ohne Zuständigen landet die Anfrage sichtbar unter *Niemand zuständig*.
+- **Eine Web-App statt einer nativen App.** Monteure haben nur ihr Handy. Dort zeigt die App Karten mit großen Knöpfen, ohne Installation.
+- **Laravel und Vue über Inertia.** Das ist der Standardweg von Laravel, ohne eigene API, bewusst schlicht gehalten. Jeder Mitarbeiter hat einen eigenen Login, denn ohne ihn gäbe es kein „Meine“ und kein „wer hat das geändert“.
+- **Docker-Paket mit Apache im Container**, damit ein Betrieb ohne IT nichts konfigurieren muss ([docs/SERVER.md](docs/SERVER.md)).
+- **Automatisch getestet vor jedem Update.** Jeder Push läuft durch 28 Tests gegen PostgreSQL und einen Docker-Build. Nur wenn alles grün ist, wird automatisch deployt.
+- **Design.** Aus [drei Entwürfen](docs/mockups/design-varianten.html) habe ich „Eiche & Kreide“ gewählt: ruhig, mit dezentem Holzbezug, dazu ein Dunkelmodus.
 
-Im Paket: PHP 8.3 mit Apache, Laravel 13, PostgreSQL 17. Ohne Docker (Entwicklung mit SQLite): `composer setup && php artisan serve`, Tests: `php artisan test`.
+## 3. Annahmen
 
-**Warum Apache im Container und keine VHost-Einrichtung beim Kunden?** Der Betrieb hat keine IT. Alles, was der Kunde selbst konfigurieren muss, ist eine Fehlerquelle. Deshalb bringt das Image seinen Webserver fertig konfiguriert mit (`docker/apache.conf`) und lauscht auf einem Port. Hat ein Kunde schon einen Nginx oder Apache (z. B. für HTTPS), leitet der nur auf diesen Port weiter, ganz ohne PHP-Konfiguration auf dem Host.
+- Alle Mitarbeiter haben ein Smartphone mit Browser und meist Internet.
+- Anfragen werden von Hand erfasst. Anrufe werden mitgeschrieben, Mails und WhatsApp-Nachrichten kurz übertragen.
+- Bei 28 Mitarbeitern darf jeder alle Anfragen sehen und bearbeiten. Statt Rechten gibt es Transparenz: Jede Änderung wird mit Namen gespeichert.
+- Angebote und Rechnungen bleiben in der bestehenden Software; Trackstar deckt die Zeit **bis** zum Auftrag ab.
 
-## Technik
+## 4. Bewusst weggelassen
 
-Laravel 13 + Vue 3 über Inertia (der Standardweg von Laravel für Vue, ohne separate API), SQLite, ein schlichtes Stylesheet ohne CSS-Framework.
+- **Automatische Anbindung** von Postfach, WhatsApp und Website-Formular. Das ist aufwendig, und zuerst sollte klar sein, wo am meisten verloren geht.
+- **Benachrichtigungen, Kalender, Angebote und Rechnungen.**
+- **Benutzerverwaltung** (die Demo-Benutzer kommen aus den Beispieldaten), feinere Rechte, „Wieder öffnen“ und die Anzeige des Verlaufs, der schon gespeichert wird.
 
-| Wo | Was |
-|---|---|
-| `app/Models/Inquiry.php` | Anfrage, Kanäle, Status, Filter (offen, überfällig, Suche) |
-| `app/Http/Controllers/Auth/LoginController.php` | Anmelden / Abmelden (Laravel-Standard `Auth::attempt`) |
-| `app/Http/Controllers/InquiryController.php` | Übersicht, Anfrage erfassen |
-| `app/Http/Controllers/TextTemplateController.php` | Adminbereich Textbausteine |
-| `lang/de/validation.php` | Deutsche Fehlermeldungen |
-| `tests/Feature/` | Automatische Tests |
-| `scripts/deploy.sh` | Update auf dem Server |
-| `database/seeders/DatabaseSeeder.php` | Beispieldaten (Fälligkeiten relativ zu heute) |
-| `resources/js/pages/` | Seiten (Vue) |
-| `resources/js/helpers.js` | Fälligkeit als Text („seit 2 Tagen“, „heute“) |
-| `Dockerfile`, `docker-compose.yml`, `docker/` | Image (PHP + Apache + App), Postgres, Start-Skript |
-| `docs/mockups/` | Klickfreie HTML-Mockups + Screenshots |
+## 5. Eigene Idee: Nachvollziehbarkeit ohne Mehraufwand
+
+Der Inhaber muss sehen, **wo** etwas hängt, und nichts darf still verschwinden. Deshalb hinterlässt jede wichtige Aktion eine Spur:
+
+- **Erledigen nur mit Vermerk.** Die App fragt „Was wurde gemacht?“, zum Beispiel „Angebot geschrieben und per Mail geschickt“. Der Vermerk erscheint unter *Vergangene Aufträge*.
+- **Löschen nur mit Begründung.** Unter *Gelöscht* bleibt sichtbar: wer, wann, warum.
+- **„Zuletzt geändert von … um …“** steht in jeder geöffneten Anfrage.
+- **Textbausteine:** Die drei zuletzt verwendeten stehen oben, sodass das Büro in Sekunden erfasst. Freitext geht immer.
+
+## 6. Was ich mit 2 weiteren Wochen machen würde
+
+1. **Aus Anfragen werden Aufgaben, aus Kunden eine Kundenakte:** Beim Erledigen fragt die App „Folgeaufgabe anlegen?“ ([docs/IDEEN.md](docs/IDEEN.md)).
+2. **Morgenübersicht per Mail oder Push:** was heute fällig, überfällig oder unverteilt ist, damit der Chef in 10 Sekunden sieht, ob etwas brennt.
+3. **Website-Formular anbinden**, danach Verlauf, „Wieder öffnen“, Benutzerverwaltung, Baustellenfotos und Backups. Dazu ein Praxistest mit dem Büro und zwei Monteuren.
+
+## 7. Drei Fragen an den Inhaber
+
+1. **Über welchen Weg gehen heute die meisten Anfragen verloren?** WhatsApp, Anrufe auf der Baustelle oder das Postfach?
+2. **Wer soll unverteilte Anfragen zuteilen, und wie schnell?** Das Büro oder Sie selbst?
+3. **Wo endet Trackstar?** Beim Angebot oder erst in Ihrer Rechnungssoftware?
+
+## KI-Einsatz
+
+Ich habe mit **Claude Code** (Anthropic) als Pair-Programmer gearbeitet. **Von mir:** Anforderungen und alle fachlichen Entscheidungen (Pflichtfelder, Erledigen mit Vermerk, Löschen mit Begründung, Rechte, Wegfall des Status), Designauswahl, Logo, Betrieb auf meinem Server mit Domain und HTTPS sowie das Prüfen und Nachsteuern jedes Schritts. **Von der KI:** der größte Teil von Code, Tests, Docker- und CI-Konfiguration sowie Entwürfe von Mockups, Serveranleitung und README nach meinen Vorgaben.
