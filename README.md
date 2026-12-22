@@ -1,4 +1,4 @@
-# Trackstar – Anfragen-Tracker der Tischlerei Brinkmann
+# Trackstar: Anfragen-Tracker der Tischlerei Brinkmann
 
 **Ziel: Keine Kundenanfrage bleibt mehr liegen.** Jede offene Anfrage hat einen Zuständigen, einen nächsten Schritt und ein Fälligkeitsdatum, egal über welchen Kanal sie kam.
 
@@ -17,12 +17,12 @@ Anmelden mit `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur
 
 ## 2. Entscheidungen
 
-- **Der nächste Schritt steht im Mittelpunkt, nicht der Status.** Eine Anfrage bleibt liegen, wenn niemand weiß, was als Nächstes zu tun ist. Deshalb sind *nächster Schritt* und *Fälligkeit* Pflichtfelder. Ein fehlender Zuständiger blockiert nicht: Die Anfrage steht dann unter *Niemand zuständig*.
+- **Der nächste Schritt steht im Mittelpunkt, nicht der Status.** Eine Anfrage bleibt liegen, wenn niemand weiß, was als Nächstes zu tun ist. Deshalb sind nächster Schritt und Fälligkeit Pflichtfelder. Ein fehlender Zuständiger blockiert nicht: Die Anfrage steht dann unter „Niemand zuständig“.
 - **Web-App statt nativer App.** Monteure haben nur ihr Handy: Karten mit großen Knöpfen, ohne Installation.
 - **Laravel und Vue über Inertia**, der Standardweg von Laravel, bewusst schlicht. Jeder hat einen eigenen Login, sonst gäbe es kein „Meine“ und kein „wer hat das geändert“.
 - **Docker-Paket mit Apache im Container**, damit ein Betrieb ohne IT nichts konfigurieren muss ([docs/SERVER.md](docs/SERVER.md)).
 - **Automatische Tests vor jedem Update:** 28 Tests gegen PostgreSQL und ein Docker-Build; nur wenn alles grün ist, wird deployt.
-- **Design.** Das Design ist bewusst zum Thema Tischlerei gewählt, mit Braun- und Grüntönen und einem Dunkelmodus ([Entwürfe](docs/mockups/design-varianten.html)).
+- **Design.** Das Design ist bewusst zum Thema Tischlerei gewählt, mit braunen und grünen Farbtönen und einem Dunkelmodus ([Entwürfe](docs/mockups/design-varianten.html)).
 
 ## 3. Annahmen
 
@@ -41,8 +41,8 @@ Anmelden mit `sabine@tischlerei.test` (Büro), `thomas@tischlerei.test` (Monteur
 
 Nichts darf still liegen bleiben oder verschwinden, deshalb hinterlässt jede wichtige Aktion eine Spur:
 
-- **Erledigen nur mit Vermerk.** Die App fragt „Was wurde gemacht?“; der Vermerk erscheint unter *Vergangene Aufträge*.
-- **Löschen nur mit Begründung.** Unter *Gelöscht* bleibt sichtbar: wer, wann, warum.
+- **Erledigen nur mit Vermerk.** Die App fragt „Was wurde gemacht?“; der Vermerk erscheint unter „Vergangene Aufträge“.
+- **Löschen nur mit Begründung.** Unter „Gelöscht“ bleibt sichtbar: wer, wann, warum.
 - **„Zuletzt geändert von … um …“** steht in jeder geöffneten Anfrage.
 - **Textbausteine für den nächsten Schritt.** Häufige Schritte wie „Aufmaß vor Ort“ sind mit einem Klick gewählt, die zuletzt genutzten stehen vorn. Eigener Text ist jederzeit möglich.
 
@@ -60,4 +60,4 @@ Nichts darf still liegen bleiben oder verschwinden, deshalb hinterlässt jede wi
 
 ## KI-Einsatz
 
-Ich habe mit **Claude Code** als Pair-Programmer gearbeitet. **Von mir:** Konzept, Anforderungen und alle fachlichen Entscheidungen, Design und Logo, Serverbetrieb mit Domain und HTTPS sowie die Abnahme jedes Schritts im Browser. **Mit der KI umgesetzt:** Code, Tests, Docker- und CI-Konfiguration nach diesen Vorgaben.
+Ich habe mit **Claude Code** als Pair-Programmer gearbeitet. **Von mir:** Konzept, Anforderungen und alle fachlichen Entscheidungen, Design und Logo, Serverbetrieb mit Domain und HTTPS sowie die Abnahme jedes Schritts im Browser. **Mit der KI umgesetzt:** Code, Tests sowie die Einrichtung von Docker und CI nach diesen Vorgaben.
