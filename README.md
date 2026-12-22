@@ -60,4 +60,4 @@ Nichts darf still liegen bleiben oder verschwinden, deshalb hinterlässt jede wi
 
 ## KI-Einsatz
 
-Ich habe mit **Claude Code** als Pair-Programmer gearbeitet. **Von mir:** Konzept, Anforderungen und alle fachlichen Entscheidungen, Design und Logo, Serverbetrieb mit Domain und HTTPS sowie die Abnahme jedes Schritts im Browser. **Mit der KI umgesetzt:** Code, Tests, Docker- und CI-Konfiguration nach diesen Vorgaben; Texte hat sie vorformuliert und ich überarbeitet.
+Ich habe mit **Claude Code** als Pair-Programmer gearbeitet. **Von mir:** Konzept, Anforderungen und alle fachlichen Entscheidungen, Design und Logo, Serverbetrieb mit Domain und HTTPS sowie die Abnahme jedes Schritts im Browser. **Mit der KI umgesetzt:** Code, Tests, Docker- und CI-Konfiguration nach diesen Vorgaben.
